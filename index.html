@@ -561,6 +561,19 @@ html[data-theme="paper"] .copy:hover{background:var(--ind);color:#fff}
  .about-grid .stats{grid-template-columns:1fr 1fr}
 }
 @media print{.page-controls,#profileCard{display:none}}
+
+.skill{display:block;text-decoration:none;color:inherit}
+.skill:focus-visible{outline:3px solid var(--ind);outline-offset:3px}
+#skillDetail{padding:clamp(34px,8vh,92px) 0 24px}
+#skillDetail .skill-return{display:inline-block;font-size:14px;margin-bottom:36px;color:var(--ink)}
+#skillDetail .sec-title{margin:18px 0;font-size:clamp(28px,4vw,55px)}
+#skillDetail .mark svg{width:34px;height:34px;stroke:var(--ink);stroke-width:1.1;fill:none}
+.method{display:grid;grid-template-columns:36px 1fr;gap:12px;border-top:1px solid var(--hair);padding:20px 0}
+.method small{color:var(--muted);font:italic 20px var(--serif)}
+.method h3,.example h3{font-weight:500;font-size:16px;margin:0 0 6px}
+.method p,.example p{color:var(--muted);font-size:14px;margin:0;line-height:1.95}
+.example{padding:24px;border-radius:20px;background:linear-gradient(135deg,var(--glass-a),var(--glass-b));border:1px solid var(--glass-border)}
+@media print{#skillDetail{display:none}}
 </style>
 <link rel="stylesheet" href="./profile.css"></head>
 <body>
@@ -786,12 +799,12 @@ document.getElementById("navList").innerHTML = portfolioNav.map(n => `
 /* 章节 */
 const main = document.getElementById("main");
 const skillMarkup = RESUME.skills.map(s => `
-  <article class="skill tilt reveal" data-cat="${s.cat}">
-    <span class="cat">${s.cat}</span>
+  <a href="#/skills/${s.mark}" class="skill tilt reveal" data-cat="${s.cat}">
+    <span class="cat">${s.cat} ↗</span>
     <div class="mark">${MARKS[s.mark] || MARKS.star}</div>
     <h3>${s.t}</h3>
     <p>${s.d}</p>
-  </article>`).join("");
+  </a>`).join("");
 
 main.innerHTML = `
   <section class="section" id="about">
@@ -829,7 +842,7 @@ main.innerHTML = `
   <section class="section" id="skills">
     <div class="sec-head reveal"><span class="sec-num">03</span><span class="sec-label">Capabilities</span><span class="sec-line"></span><span class="sec-cn">技能</span></div>
     <h2 class="sec-title reveal">专业技能<span class="grad">。</span></h2>
-    <p class="lead reveal">切换分类查看不同能力；卡片会跟着鼠标轻轻倾斜。</p>
+    <p class="lead reveal">选择分类，点击卡片查看具体方法与应用示例。</p>
     <div class="filters reveal" id="filters" role="group" aria-label="技能分类">
       ${RESUME.filters.map((f, i) => `<button class="chip ${i === 0 ? "on" : ""}" type="button" data-filter="${f.key}" aria-pressed="${i === 0}">${f.label}</button>`).join("")}
     </div>
@@ -1250,15 +1263,50 @@ initTheme();
 const baseTitle=document.title;
 const pager=document.querySelector('.page-controls');
 history.scrollRestoration='manual';
+
+const methods={
+ star:['确定识别特征','从品牌关键词中选出一个能被记住的形状，先用黑白稿检验轮廓。','制定使用规范','按尺寸准备完整标志和简化图标，标明留白、最小尺寸与反白用法。','把同一枚标志放到浏览器标签、网站页头和海报上，检查缩小后哪些细节需要舍弃。'],
+ grid:['梳理用户路径','从用户想完成的任务出发，标出每一步需要的信息和可能中断的位置。','补齐交互状态','为加载、空内容、错误和成功分别设计反馈，再用可点击原型验证流程。','注册表单只收集必要字段。提交失败时保留已填内容，并将焦点移到第一个错误字段。'],
+ layers:['建立阅读顺序','用字号、行距和留白区分标题、摘要、正文与注释。','适配不同版面','先对齐网格，再根据中英文长度调整列宽与断行。','把三列项目画册改成手机单列时，将项目名和简介紧跟在各自的封面下方。'],
+ pen:['整理样式与组件','把颜色、字号、间距整理成共享样式，提取反复出现的按钮与卡片。','设计组件变体','定义不同尺寸和交互状态，为开发标注布局约束与可变内容。','用同一张技能卡测试中英文长标题、两行说明和窄屏布局，确保文字不会挤压图标。'],
+ code:['搭建响应式界面','用语义化链接组织导航，用 CSS Grid 让卡片随可用宽度切换列数。','管理交互状态','根据网址选择当前详情，处理浏览器后退和键盘焦点，保留列表筛选。','当前技能页就是实例。选择 tools，打开任意卡片后返回，列表仍会保留 tools 分类。'],
+ spark:['设计动作节奏','先定关键帧的起点和终点，再调整速度曲线，让主要动作先被看到。','准备动效交付','记录时长、延迟和缓动参数，并准备减少动态效果时的静态版本。','设计卡片展开动画时，先让卡片就位，再淡入正文，避免阅读时文字仍在移动。'],
+ chat:['明确各方需求','把产品目标、技术限制和运营需求写成可讨论的具体场景。','对齐验收条件','将分歧变成备选方案，明确负责人、取舍依据和验证方式。','当设计希望自动轮播、开发担心性能时，可以先测试手动切换和按需加载的原型。'],
+ target:['提出可检验的假设','把模糊问题拆成可观察的行为，确定要比较的指标。','验证并复盘','用访谈定位原因，挑选一个变量做对照，记录结果与限制。','如果访客很少打开项目详情，可以对比有无入口箭头时的首次点击位置。'],
+ wave:['设定学习目标','每次只选择一个技术问题，用小项目验证理解。','沉淀可复用经验','记录踩坑过程、实现取舍和边界情况，整理成可复用示例。','以拖拽组件为练习，先实现鼠标操作，再补触屏、键盘和取消拖动时的处理。']
+};
+const detail=document.createElement("article");
+detail.id="skillDetail";
+main.append(detail);
+const skillList=document.getElementById("skills");
+let listY=0, lastSkill=null;
+function renderSkill(skill){
+  const index=RESUME.skills.indexOf(skill);
+  const [a,b,c,d,example]=methods[skill.mark];
+  const row=(num,title,copy)=>`<div class="method"><small>${num}</small><div><h3>${title}</h3><p>${copy}</p></div></div>`;
+  detail.innerHTML=`<a class="skill-return" href="#/skills">← 返回技能列表</a>
+   <div class="sec-head"><span class="mark">${MARKS[skill.mark]}</span><span class="sec-label">${skill.cat}</span><span class="sec-line"></span><span>0${index+1} / 09</span></div>
+   <h2 class="sec-title">${skill.t}<span class="grad">。</span></h2><p class="lead">${skill.d}</p>
+   ${row('01',a,b)}${row('02',c,d)}<div class="example"><h3>应用示例</h3><p>${example}</p></div>`;
+  const adjacent=step=>{const n=RESUME.skills[index+step];return n?`<a href="#/skills/${n.mark}">${step<0?'← ':''}${n.t}${step>0?' →':''}</a>`:'<a href="#/skills">技能列表</a>'};
+  pager.innerHTML=adjacent(-1)+adjacent(1);
+  document.title=skill.t+' · '+RESUME.site.name;
+}
+
 function route(){
   closeProject();
-  const key=location.hash.slice(1).replace(/^\//,'');
+  const raw=location.hash.slice(1).replace(/^\//,'');
+  const skill=RESUME.skills.find(s=>raw==='skills/'+s.mark);
+  const key=raw.startsWith('skills/')?'skills':raw;
+  const returning=lastSkill && key==='skills' && !skill;
+  if(active==='skills' && !lastSkill) listY=window.scrollY;
+  detail.hidden=!skill;
   const i=portfolioNav.findIndex(item=>item.id===key);
   active=i<0?null:key;
   revealIO.disconnect();
-  sections.forEach(section=>section.classList.toggle('current',section.id===active));
+  sections.forEach(section=>section.classList.toggle('current',section.id===active && !skill));
   if(i<0){
-    document.title=baseTitle;
+    lastSkill=null;document.title=baseTitle;
     if(entered)showCover();
     onScroll();return;
   }
@@ -1266,9 +1314,12 @@ function route(){
   document.title=page.label+' · '+RESUME.site.name;
   const link=(entry,back)=>entry?'<a href="#/'+entry.id+'">'+(back?'← ':'')+entry.label+(back?'':' →')+'</a>':'<a href="#">返回封面</a>';
   pager.innerHTML=link(portfolioNav[i-1],true)+'<span>'+page.n+' / 05</span>'+link(portfolioNav[i+1],false);
+  if(skill)renderSkill(skill);
   if(!entered)enterSite();
-  window.scrollTo({top:0,behavior:'instant'});
-  mainEl.focus({preventScroll:true});
+  const anchor=returning && skillList.querySelector('a[href="#/skills/'+lastSkill.mark+'"]:not(.hide)');
+  lastSkill=skill;
+  window.scrollTo({top:returning?listY:(skill && innerWidth<=900 ? mainEl.getBoundingClientRect().top+scrollY : 0),behavior:'instant'});
+  (anchor||mainEl).focus({preventScroll:true});
   sections[i].querySelectorAll('.reveal:not(.in)').forEach(el=>revealIO.observe(el));
   onScroll();
 }
