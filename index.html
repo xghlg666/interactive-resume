@@ -587,7 +587,7 @@ body:has(.backtop.show) #buddy{right:calc(clamp(16px,3vw,34px) + 50px)}
 #buddy .hand{transform-origin:70px 73px}
 #buddy:is(:hover,.hello,:focus-visible) .hand{animation:waveBuddy .45s ease-in-out infinite alternate}
 #buddy.hello svg{animation:hopBuddy .62s ease-out}
-#buddy .greeting{position:absolute;right:8px;bottom:100%;padding:7px 13px;background:#fffef9;color:var(--line);border:1.5px solid;border-radius:15px 15px 3px 15px;font-size:12px;white-space:nowrap;opacity:0;transform:translateY(6px);pointer-events:none;transition:.2s}
+#buddy .greeting{position:absolute;right:100%;bottom:20%;padding:7px 13px;background:#fffef9;color:var(--line);border:1.5px solid;border-radius:15px 15px 3px 15px;font-size:12px;white-space:nowrap;opacity:0;transform:translateY(6px);pointer-events:none;transition:.2s}
 #buddy.hello .greeting{opacity:1;transform:none}
 @keyframes breatheBuddy{50%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes blinkBuddy{0%,43%,48%,100%{transform:scaleY(1)}45%,46%{transform:scaleY(.06)}}
