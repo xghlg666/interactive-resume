@@ -574,6 +574,28 @@ html[data-theme="paper"] .copy:hover{background:var(--ind);color:#fff}
 .method p,.example p{color:var(--muted);font-size:14px;margin:0;line-height:1.95}
 .example{padding:24px;border-radius:20px;background:linear-gradient(135deg,var(--glass-a),var(--glass-b));border:1px solid var(--glass-border)}
 @media print{#skillDetail{display:none}}
+#buddy{display:none;--suit:#75dab0;--shade:#36ad87;--line:#253a39;position:fixed;bottom:12px;right:16px;width:83px;height:94px;background:none;border:0;padding:0;z-index:51;border-radius:45%;touch-action:manipulation;transition:right .3s}
+html[data-theme="paper"] #buddy{--suit:#ffb9d5;--shade:#dc83ae;--line:#493047}
+html[data-theme="bloom"] #buddy{--suit:#ffdc62;--shade:#e59b38;--line:#503521}
+@media screen{body.entered:not(:has(.modal.on)) #buddy{display:block}}
+body:has(.backtop.show) #buddy{right:calc(clamp(16px,3vw,34px) + 50px)}
+#buddy svg{display:block;width:100%;height:100%;overflow:visible}
+#buddy:focus-visible{outline:2px solid var(--ink)}
+#buddy .body{transform-origin:48px 96px;animation:breatheBuddy 3s ease-in-out infinite}
+#buddy .eyes{transform-origin:48px 50px;animation:blinkBuddy 4.6s infinite}
+#buddy .leaf{transform-origin:48px 23px;animation:swayBuddy 3s ease-in-out infinite alternate}
+#buddy .hand{transform-origin:70px 73px}
+#buddy:is(:hover,.hello,:focus-visible) .hand{animation:waveBuddy .45s ease-in-out infinite alternate}
+#buddy.hello svg{animation:hopBuddy .62s ease-out}
+#buddy .greeting{position:absolute;right:8px;bottom:100%;padding:7px 13px;background:#fffef9;color:var(--line);border:1.5px solid;border-radius:15px 15px 3px 15px;font-size:12px;white-space:nowrap;opacity:0;transform:translateY(6px);pointer-events:none;transition:.2s}
+#buddy.hello .greeting{opacity:1;transform:none}
+@keyframes breatheBuddy{50%{transform:translateY(-3px) rotate(2deg)}}
+@keyframes blinkBuddy{0%,43%,48%,100%{transform:scaleY(1)}45%,46%{transform:scaleY(.06)}}
+@keyframes swayBuddy{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
+@keyframes waveBuddy{from{transform:rotate(-4deg)}to{transform:rotate(-45deg)}}
+@keyframes hopBuddy{30%{transform:translateY(-13px) rotate(-6deg)}65%{transform:translateY(0)}80%{transform:translateY(-3px)}}
+@media(max-width:900px){#buddy{width:58px;height:68px;right:8px;bottom:6px}.content{padding-bottom:90px}}
+@media(prefers-reduced-motion:reduce){#buddy,#buddy *{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="./profile.css"></head>
 <body>
@@ -1252,7 +1274,7 @@ window.addEventListener("resize", () => {
 // 点空白出涟漪
 document.addEventListener("click", e => {
   if (!entered || reduced || !fxActive) return;
-  if (e.target.closest("a,button,input,textarea,select,.modal,.panel,.theme-chip")) return;
+  if (e.target.closest("a,button,input,textarea,select,.modal,.panel,.theme-chip,#buddy")) return;
   addRipple(e.clientX, e.clientY);
 }, true);
 
@@ -1333,5 +1355,38 @@ function boot() {
 if (document.readyState === "complete") boot();
 else window.addEventListener("load", boot, { once: true });
 </script>
-<script src="./gel-type/chinese.js"></script><script src="./profile.js"></script></body>
+<script src="./gel-type/chinese.js"></script><script src="./profile.js"></script><button type="button" id="buddy" aria-label="和小芽打招呼">
+ <span class="greeting" aria-live="polite"></span>
+ <svg viewBox="0 0 96 110" aria-hidden="true">
+ <ellipse cx="48" cy="102" rx="31" ry="5" fill="#26332e24"/>
+ <g stroke="var(--line)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+ <g fill="var(--line)"><rect x="27" y="88" width="17" height="13" rx="6"/><rect x="52" y="88" width="17" height="13" rx="6"/></g>
+ <g class="body" fill="var(--suit)">
+ <path d="M27 68Q7 78 17 85Q23 89 31 77Z"/>
+ <g class="hand"><path d="M67 68Q76 68 80 59Q84 52 90 58Q95 65 83 75Q76 81 69 79Z"/><path fill="#fff7e6" d="M77 64Q79 53 86 54Q97 56 89 68Z"/></g>
+ <path d="M28 60Q18 83 27 93Q47 99 69 93Q77 86 67 60Z"/>
+ <path d="M38 79H58Q58 90 48 90T38 79Z" fill="var(--shade)" stroke-width="1.8"/>
+ <g class="leaf"><path d="M48 25L48 12" fill="none"/><path d="M48 16Q33 18 31 5Q45 3 48 16Z" fill="var(--shade)"/><path d="M48 13Q52 -1 68 2Q65 16 48 13Z"/></g>
+ <path d="M12 49Q12 18 48 18Q84 18 84 49Q84 74 48 74Q12 74 12 49Z"/>
+ <path d="M20 51Q20 33 48 33Q76 33 76 51Q76 67 48 67Q20 67 20 51Z" fill="#fff6df"/>
+ <path d="M24 35Q28 28 37 27" stroke="white" opacity=".75" stroke-width="4"/>
+ <g stroke="none"><g class="eyes" fill="var(--line)"><ellipse cx="36" cy="50" rx="3" ry="4.5"/><ellipse cx="60" cy="50" rx="3" ry="4.5"/></g>
+ <g fill="#ff9a87"><ellipse cx="29" cy="56" rx="4" ry="2.5"/><ellipse cx="67" cy="56" rx="4" ry="2.5"/></g></g>
+ <path d="M44 55Q48 60 52 55" fill="none" stroke-width="2"/>
+ </g></g></svg>
+</button>
+<script>
+(()=>{
+ const buddy=document.querySelector('#buddy');
+ let timer;
+ buddy.onclick=()=>{
+   clearTimeout(timer);
+   buddy.querySelector('.greeting').textContent=({projects:'来看看作品吧！',skills:'点卡片看技能详情',about:'很高兴认识你！',experience:'一起看看我的经历',contact:'期待你的来信！'})[active]||'你好呀！';
+   buddy.classList.add('hello');
+   timer=setTimeout(()=>buddy.classList.remove('hello'),2200);
+ };
+ window.addEventListener('hashchange',()=>buddy.classList.remove('hello'));
+})();
+</script>
+</body>
 </html>
