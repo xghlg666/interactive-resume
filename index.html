@@ -1472,6 +1472,22 @@ const translations={
  "陈亦安 · 产品与视觉设计师": [
   "陳亦安 · 產品與視覺設計師",
   "Yi-An Chen · Product & Visual Designer"
+ ],
+ "音效 BIU": [
+  "音效 BIU",
+  "SFX BIU"
+ ],
+ "音效 DUANG": [
+  "音效 DUANG",
+  "SFX DUANG"
+ ],
+ "音效 OFF": [
+  "音效 OFF",
+  "SFX OFF"
+ ],
+ "切换点击音效": [
+  "切換點擊音效",
+  "Switch click sound"
  ]
 };
 const languages=['zh-CN','zh-TW','en'];
@@ -1513,6 +1529,138 @@ function localizePage(){
  }
 }
 
+/* =========================================================
+   点击音效：用 Web Audio 现场合成，不需要音频文件
+   “biu” 轻快上扬；“duang” 弹簧感；右上角音效胶囊按 音效 BIU → 音效 DUANG → 音效 OFF 循环
+   ========================================================= */
+const sfx = (() => {
+  const MODES = ["biu", "duang", "off"];
+  const LABELS = { biu: "音效 BIU", duang: "音效 DUANG", off: "音效 OFF" };
+  let mode = "biu";
+  try {
+    const saved = localStorage.getItem("resume-sfx");
+    if (saved === "on") mode = "biu";
+    else if (MODES.includes(saved)) mode = saved;
+  } catch (e) {}
+  let ctx = null, master = null, lastPlay = 0;
+
+  // 两个音色都只依赖 (AudioContext, 输出节点, 起始时间, 音高倍率)，也方便用 OfflineAudioContext 测
+  const voices = {
+    /* “biu”：轻快的上扬激光声，约 0.22s */
+    biu(ac, dest, t, pitch = 1) {
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(600 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(1900 * pitch, t + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(1000 * pitch, t + 0.16);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.26, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      osc.connect(g).connect(dest);
+      osc.start(t); osc.stop(t + 0.22);
+
+      const hi = ac.createOscillator(), hg = ac.createGain();
+      hi.type = "triangle";
+      hi.frequency.setValueAtTime(1200 * pitch, t);
+      hi.frequency.exponentialRampToValueAtTime(3800 * pitch, t + 0.055);
+      hi.frequency.exponentialRampToValueAtTime(2000 * pitch, t + 0.13);
+      hg.gain.setValueAtTime(0.0001, t);
+      hg.gain.exponentialRampToValueAtTime(0.09, t + 0.01);
+      hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      hi.connect(hg).connect(dest);
+      hi.start(t); hi.stop(t + 0.17);
+    },
+
+    /* “duang”：低频落地 + 带颤音的弹簧中频，约 0.6s */
+    duang(ac, dest, t, pitch = 1) {
+      const thump = ac.createOscillator(), tg = ac.createGain();
+      thump.type = "sine";
+      thump.frequency.setValueAtTime(165 * pitch, t);
+      thump.frequency.exponentialRampToValueAtTime(52 * pitch, t + 0.16);
+      tg.gain.setValueAtTime(0.0001, t);
+      tg.gain.exponentialRampToValueAtTime(0.5, t + 0.008);
+      tg.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+      thump.connect(tg).connect(dest);
+      thump.start(t); thump.stop(t + 0.3);
+
+      const car = ac.createOscillator(), cg = ac.createGain(), lp = ac.createBiquadFilter();
+      car.type = "sawtooth";
+      car.frequency.setValueAtTime(205 * pitch, t);
+      car.frequency.exponentialRampToValueAtTime(310 * pitch, t + 0.05);
+      car.frequency.exponentialRampToValueAtTime(175 * pitch, t + 0.15);
+      car.frequency.exponentialRampToValueAtTime(225 * pitch, t + 0.32);
+      lp.type = "lowpass";
+      lp.Q.value = 5;
+      lp.frequency.setValueAtTime(1500, t);
+      lp.frequency.exponentialRampToValueAtTime(480, t + 0.5);
+      cg.gain.setValueAtTime(0.0001, t);
+      cg.gain.exponentialRampToValueAtTime(0.2, t + 0.012);
+      cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      car.connect(lp).connect(cg).connect(dest);
+      car.start(t); car.stop(t + 0.57);
+
+      const lfo = ac.createOscillator(), depth = ac.createGain();
+      lfo.frequency.setValueAtTime(19, t);
+      lfo.frequency.exponentialRampToValueAtTime(11, t + 0.5);
+      depth.gain.setValueAtTime(75, t);
+      depth.gain.exponentialRampToValueAtTime(5, t + 0.5);
+      lfo.connect(depth).connect(car.frequency);
+      lfo.start(t); lfo.stop(t + 0.57);
+    }
+  };
+
+  function ensure() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = 0.9;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 5;
+      comp.attack.value = 0.003; comp.release.value = 0.18;
+      master.connect(comp).connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+
+  function play(name) {
+    if (mode === "off") return;
+    const now = performance.now();
+    if (now - lastPlay < 45) return;           // 连点限流，避免叠音
+    const ac = ensure();
+    if (!ac) return;
+    lastPlay = now;
+    try {
+      voices[name || mode](ac, master, ac.currentTime + 0.005, 1 + (Math.random() - .5) * .1);
+    } catch (e) {}
+  }
+
+  function sync() {
+    document.querySelectorAll("[data-sound-toggle]").forEach(b => {
+      b.textContent = tr(LABELS[mode]);
+      b.setAttribute("aria-pressed", String(mode !== "off"));
+    });
+  }
+
+  function cycle() {
+    mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+    try { localStorage.setItem("resume-sfx", mode); } catch (e) {}
+    sync();
+    if (mode !== "off") play(mode);            // 切到某个音效时立刻试听
+  }
+
+  // 页面里任意一次主键点击都响；音效开关自己除外（由 cycle 负责）
+  document.addEventListener("click", e => {
+    if (e.button > 0 || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest("[data-sound-toggle]")) return;
+    play();
+  }, true);
+
+  return { play, cycle, sync, voices, get mode() { return mode; } };
+})();
+
 const THEMES = [
   { key: "gaze", label: "GAZE" },
   { key: "paper", label: "PAPER" },
@@ -1526,7 +1674,7 @@ function themeChipsMarkup() {
   ).join("");
 }
 function syncThemeChips() {
-  document.querySelectorAll(".theme-chip").forEach(c => {
+  document.querySelectorAll(".theme-chip[data-theme-value]").forEach(c => {
     c.setAttribute("aria-pressed", String(c.dataset.themeValue === root.dataset.theme));
   });
 }
@@ -1543,11 +1691,17 @@ function initTheme() {
   const saved = (() => { try { return localStorage.getItem("resume-theme"); } catch (e) { return null; } })();
   setTheme(saved || "gaze", false);
 }
-document.getElementById("coverThemes").innerHTML = themeChipsMarkup();
-document.getElementById("panelThemes").innerHTML = themeChipsMarkup();
+const soundChipMarkup = `<button class="theme-chip sound-chip" type="button" data-sound-toggle aria-pressed="false" aria-label="${tr("切换点击音效")}"></button>`;
+document.getElementById("coverThemes").innerHTML = themeChipsMarkup() + soundChipMarkup;
+document.getElementById("panelThemes").innerHTML = themeChipsMarkup() + soundChipMarkup;
+sfx.sync();
 document.addEventListener("click", e => {
   const chip = e.target.closest("[data-theme-value]");
   if (chip) { setTheme(chip.dataset.themeValue); e.stopPropagation(); }
+});
+document.addEventListener("click", e => {
+  const chip = e.target.closest("[data-sound-toggle]");
+  if (chip) { sfx.cycle(); e.stopPropagation(); }
 });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
