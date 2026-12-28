@@ -8,6 +8,11 @@
    const g=c.getContext("2d",{willReadFrequently:true});
    g.font='700 210px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
    g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";g.lineWidth=4;
+   if(document.documentElement.lang==="en"){
+     const advance=g.measureText(ch).width/N;
+     c.style.width="1em";
+     c.style.marginInline=((advance-1)/2+.024)+"em";
+   }
    const center="，。".includes(ch)?169:128;g.strokeText(ch,center,139);g.fillText(ch,center,139);
    const img=g.getImageData(0,0,N,H), p=img.data;
    // Use a softened ink mask as a height field for glossy rounded strokes.
@@ -55,7 +60,7 @@
    c.onlostpointercapture=c.onpointercancel=c.onpointerup=e=>{if(id===e.pointerId){id=null;move(0,0)}};
    return c;
  }
- const hello=title.firstChild, label=hello.textContent+name.textContent;
+ const hello=title.firstChild, label=hello.textContent+" "+name.textContent;
  const line=(str)=>Array.from(str,(ch,i)=>glyph(ch,i/Math.max(1,str.length-1)));
  const first=line(hello.textContent), second=line(name.textContent);
  title.setAttribute("aria-label",label);

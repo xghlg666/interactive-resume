@@ -608,6 +608,19 @@ body:has(.backtop.show) #buddy{right:calc(clamp(16px,3vw,34px) + 50px)}
 #buddy.playing .greeting{opacity:1;transform:none;max-width:min(210px,55vw);white-space:normal;width:max-content;line-height:1.6}
 #buddy .emote{position:absolute;top:-14px;left:12%;font-size:23px;pointer-events:none;color:var(--line)}
 #buddy:not(.playing) .emote{display:none}
+
+.language{font:500 12px var(--sans);color:var(--ink);border:1px solid var(--hair);background:#ffffff75;border-radius:24px;padding:6px 10px;cursor:pointer;align-self:flex-start}
+.cover>.language{position:absolute;top:clamp(20px,4vh,38px);left:clamp(16px,4vw,54px);z-index:6}
+html:lang(en) .cover h1.jelly{font-size:min(7.6vw,10vh,92px)}
+html:lang(en) .jelly canvas{width:.8em}html:lang(en) .cover-sub{letter-spacing:.09em}
+html:lang(en) .sec-cn,html:lang(en) #panelLatin{display:none}.site-foot{padding-right:72px}
+html:lang(en) .contact-big{font-size:clamp(31px,5.2vw,80px)}
+html:lang(en) .stat.txt b{font-size:20px}
+html:lang(en) .panel-tag, html:lang(en) .lead{letter-spacing:0}
+html:lang(en) .page-controls{flex-wrap:wrap}
+html:lang(en) #buddy .greeting{width:max-content;max-width:min(205px,54vw);white-space:normal}
+@media(max-width:900px){.panel .panel-foot{flex-wrap:wrap}html:lang(en) .panel .nav-link{font-size:11px}}
+@media(max-width:420px){.language{padding:5px;font-size:11px}.cover .theme-chip{padding:7px 8px}.cover>.language{top:22px}}
 </style>
 <link rel="stylesheet" href="./profile.css"></head>
 <body>
@@ -749,6 +762,756 @@ const MARKS = {
 /* =========================================================
    主题
    ========================================================= */
+
+const translations={
+ "陈亦安": [
+  "陳亦安",
+  "Yi-An Chen"
+ ],
+ "产品 · 视觉设计师": [
+  "產品 · 視覺設計師",
+  "Product & Visual Designer"
+ ],
+ "台北，台湾": [
+  "臺北，臺灣",
+  "Taipei, Taiwan"
+ ],
+ "产品设计 · 品牌视觉 · 前端实现": [
+  "產品設計 · 品牌視覺 · 前端實現",
+  "Product design · Visual identity · Front-end"
+ ],
+ "开放合作": [
+  "開放合作",
+  "Available"
+ ],
+ "把复杂的需求，翻译成清楚、好看的界面与秩序。": [
+  "把複雜的需求，翻譯成清楚、好看的介面與秩序。",
+  "I turn complex requirements into clear, approachable interfaces."
+ ],
+ "发邮件": [
+  "發郵件",
+  "Email me"
+ ],
+ "下载 PDF": [
+  "下載 PDF",
+  "PDF résumé"
+ ],
+ "关于我": [
+  "關於我",
+  "About"
+ ],
+ "经历": [
+  "經歷",
+  "Experience"
+ ],
+ "技能": [
+  "技能",
+  "Skills"
+ ],
+ "精选项目": [
+  "精選專案",
+  "Projects"
+ ],
+ "联系": [
+  "聯絡",
+  "Contact"
+ ],
+ "你好，我是<strong>陈亦安</strong>。过去五年，我在品牌工作室与产品团队之间来回切换：做品牌时，我在意一枚标志放大到海报、缩小到浏览器图标都成立；做产品时，我在意一个按钮在第一次使用的人手里，会不会让人犹豫。": [
+  "你好，我是<strong>陳亦安</strong>。過去五年，我在品牌工作室與產品團隊之間來回切換：做品牌時，我在意一枚標誌放大到海報、縮小到瀏覽器圖示都成立；做產品時，我在意一個按鈕在第一次使用的人手裡，會不會讓人猶豫。",
+  "Hi, I’m <strong>Yi-An Chen</strong>. Over the past five years I’ve worked in brand studios and product teams. I want a logo to work just as well on a poster as in a browser tab, and a first-time user to know exactly what a button does."
+ ],
+ "我习惯先把问题讲清楚，再动手画。设计之外我写 HTML 与 CSS，能把稿件推进到可点击的原型，也习惯用访谈与数据校准判断。现在做设计与前端交叉的工作，寻找能把细节做到底的团队。": [
+  "我習慣先把問題講清楚，再動手畫。設計之外我寫 HTML 與 CSS，能把稿件推進到可點選的原型，也習慣用訪談與資料校準判斷。現在做設計與前端交叉的工作，尋找能把細節做到底的團隊。",
+  "I define the problem before I sketch. I also use HTML and CSS to build interactive prototypes, then test ideas through interviews and data. I’m looking for a team that cares about the details where design meets front-end development."
+ ],
+ "好的设计不是被看见，<br>而是让事情变得顺手。": [
+  "好的設計不是被看見，<br>而是讓事情變得順手。",
+  "Good design lets you focus<br>on what you came to do."
+ ],
+ "年": [
+  "年",
+  "yrs"
+ ],
+ "设计与产品经验": [
+  "設計與產品經驗",
+  "In design & product"
+ ],
+ "完成项目": [
+  "完成專案",
+  "Projects completed"
+ ],
+ "品牌": [
+  "品牌",
+  "Brand"
+ ],
+ "& 产品": [
+  "& 產品",
+  "& UI"
+ ],
+ "核心方向": [
+  "核心方向",
+  "Focus"
+ ],
+ "中": [
+  "中",
+  "ZH"
+ ],
+ "· 英": [
+  "· 英",
+  "· EN"
+ ],
+ "工作语言": [
+  "工作語言",
+  "Working languages"
+ ],
+ "2024 — 至今": [
+  "2024 — 至今",
+  "2024 — Present"
+ ],
+ "资深产品设计师": [
+  "資深產品設計師",
+  "Senior Product Designer"
+ ],
+ "映山设计 Mountain Studio · 台北": [
+  "映山設計 Mountain Studio · 臺北",
+  "Mountain Studio · Taipei"
+ ],
+ "主导 12 个界面改版与 3 套品牌识别落地；把设计系统从 6 个组件扩到 48 个，跨团队交付周期缩短约 30%。": [
+  "主導 12 個介面改版與 3 套品牌識別落地；把設計系統從 6 個元件擴到 48 個，跨團隊交付週期縮短約 30%。",
+  "Led 12 interface redesigns and three brand launches. Grew our design system from 6 to 48 components and cut cross-team delivery time by about 30%."
+ ],
+ "产品设计师": [
+  "產品設計師",
+  "Product Designer"
+ ],
+ "屿见科技 Isle Tech · 台北": [
+  "嶼見科技 Isle Tech · 臺北",
+  "Isle Tech · Taipei"
+ ],
+ "负责会员与内容两条业务线的体验设计，主导新手引导改版，注册完成率从 61% 提升到 78%。": [
+  "負責會員與內容兩條業務線的體驗設計，主導新手引導改版，註冊完成率從 61% 提升到 78%。",
+  "Designed membership and content experiences. Led an onboarding redesign that increased sign-up completion from 61% to 78%."
+ ],
+ "教育背景": [
+  "教育背景",
+  "Education"
+ ],
+ "实践大学 · 媒体传达设计系": [
+  "實踐大學 · 媒體傳達設計系",
+  "Shih Chien University · Communications Design"
+ ],
+ "视觉传达 / 互动设计 · 学士": [
+  "視覺傳達 / 互動設計 · 學士",
+  "Bachelor’s · Visual Communication & Interaction Design"
+ ],
+ "主修字体排印、信息设计与互动媒体；毕业制作获 2021 松山文创园区新锐奖，并参与两个校外品牌委托。": [
+  "主修字型排印、資訊設計與互動媒體；畢業製作獲 2021 松山文創園區新銳獎，並參與兩個校外品牌委託。",
+  "Studied typography, information design and interactive media. Won a 2021 Songshan Creative Award for my graduation project and worked on two external brand commissions."
+ ],
+ "品牌识别系统": [
+  "品牌識別系統",
+  "Brand identity"
+ ],
+ "标志、辅助图形、识别规范与延伸应用的一套完整交付。": [
+  "標誌、輔助圖形、識別規範與延伸應用的一套完整交付。",
+  "Logos, supporting graphics, brand guidelines and applications."
+ ],
+ "界面与交互设计": [
+  "介面與互動設計",
+  "UI & interaction"
+ ],
+ "信息架构、流程梳理、原型与可用性测试。": [
+  "資訊架構、流程梳理、原型與可用性測試。",
+  "Information architecture, user flows, prototypes and usability testing."
+ ],
+ "视觉与版式": [
+  "視覺與版式",
+  "Visual design & layout"
+ ],
+ "中英混排、网格系统、海报与画册编排。": [
+  "中英混排、網格系統、海報與畫冊編排。",
+  "Bilingual typography, grids, posters and editorial design."
+ ],
+ "设计系统、组件库与多人协作流程。": [
+  "設計系統、元件庫與多人協作流程。",
+  "Design systems, component libraries and shared workflows."
+ ],
+ "手写响应式页面，能把稿件推进到上线。": [
+  "手寫響應式頁面，能把稿件推進到上線。",
+  "I build responsive pages from design to production."
+ ],
+ "动效原型与品牌动态短片。": [
+  "動效原型與品牌動態短片。",
+  "Motion prototypes and short brand films."
+ ],
+ "跨团队沟通": [
+  "跨團隊溝通",
+  "Team communication"
+ ],
+ "在工程、运营与客户之间把话说清楚，把分歧收敛成方案。": [
+  "在工程、運營與客戶之間把話說清楚，把分歧收斂成方案。",
+  "I help engineering, operations and clients resolve differences and agree on a plan."
+ ],
+ "拆解与验证": [
+  "拆解與驗證",
+  "Problem solving"
+ ],
+ "先假设、再验证，用访谈与数据校准判断。": [
+  "先假設、再驗證，用訪談與資料校準判斷。",
+  "I test assumptions through interviews and data."
+ ],
+ "持续学习": [
+  "持續學習",
+  "Continuous learning"
+ ],
+ "每季度输出一份自我复盘与一个独立小项目。": [
+  "每季度輸出一份自我覆盤與一個獨立小專案。",
+  "Each quarter I review my work and build a small independent project."
+ ],
+ "映山设计 品牌重塑": [
+  "映山設計 品牌重塑",
+  "Mountain Studio rebrand"
+ ],
+ "从标志到识别手册的一次完整重塑，涵盖三条业务线的视觉语言。": [
+  "從標誌到識別手冊的一次完整重塑，涵蓋三條業務線的視覺語言。",
+  "A new identity across three business lines, from logo to brand manual."
+ ],
+ "品牌识别": [
+  "品牌識別",
+  "Identity"
+ ],
+ "视觉系统": [
+  "視覺系統",
+  "Visual system"
+ ],
+ "编排": [
+  "編排",
+  "Layout"
+ ],
+ "旧品牌在 6 年里长出四套并行的视觉语言，对外报价单、提案与官网像四个不同公司。项目以「山的等高线」为核心意象重建识别，并把品牌资产拆成可被非设计师复用的规则。": [
+  "舊品牌在 6 年裡長出四套並行的視覺語言，對外報價單、提案與官網像四個不同公司。專案以「山的等高線」為核心意象重建識別，並把品牌資產拆成可被非設計師複用的規則。",
+  "Six years of separate design decisions had left the studio with four visual styles. I used mountain contours to unify them and made the guidelines usable by non-designers."
+ ],
+ "重绘标志与辅助图形，建立 3 档尺寸的使用规范": [
+  "重繪標誌與輔助圖形，建立 3 檔尺寸的使用規範",
+  "Redrew the logo and supporting graphics for three size ranges."
+ ],
+ "输出 68 页识别手册 + Figma 组件库": [
+  "輸出 68 頁識別手冊 + Figma 元件庫",
+  "Delivered a 68-page manual and a Figma library."
+ ],
+ "云端与纸质物料的落地覆盖 12 个触点": [
+  "雲端與紙質物料的落地覆蓋 12 個觸點",
+  "Rolled out the system across 12 print and digital touchpoints."
+ ],
+ "屿见 App 新手引导改版": [
+  "嶼見 App 新手引導改版",
+  "Isle app onboarding"
+ ],
+ "用 6 轮可用性测试，把注册完成率从 61% 拉到 78%。": [
+  "用 6 輪可用性測試，把註冊完成率從 61% 拉到 78%。",
+  "Six rounds of usability tests helped raise sign-up completion from 61% to 78%."
+ ],
+ "产品设计": [
+  "產品設計",
+  "Product design"
+ ],
+ "体验优化": [
+  "體驗最佳化",
+  "UX improvement"
+ ],
+ "研究": [
+  "研究",
+  "Research"
+ ],
+ "原流程要求用户在注册前填写 9 个字段，其中 5 个在后续使用中并不必要。我们把「先体验、后补全」作为新原则，把注册拆成三步并前置内容预览。": [
+  "原流程要求使用者在註冊前填寫 9 個欄位，其中 5 個在後續使用中並不必要。我們把「先體驗、後補全」作為新原則，把註冊拆成三步並前置內容預覽。",
+  "Five of the nine required fields could wait. We introduced a content preview and split registration into three steps."
+ ],
+ "把 9 个字段压缩到 4 个，其余延后收集": [
+  "把 9 個欄位壓縮到 4 個，其餘延後收集",
+  "Reduced the initial form from nine fields to four."
+ ],
+ "主导 6 轮共 24 人的可用性测试": [
+  "主導 6 輪共 24 人的可用性測試",
+  "Led six rounds of usability tests with 24 participants."
+ ],
+ "上线 8 周后注册完成率 61% → 78%": [
+  "上線 8 周後註冊完成率 61% → 78%",
+  "After eight weeks, completion rose from 61% to 78%."
+ ],
+ "永续报告书 版式系统": [
+  "永續報告書 版式系統",
+  "Sustainability report"
+ ],
+ "把 120 页的年度报告，收进一套可复用的版式规则。": [
+  "把 120 頁的年度報告，收進一套可複用的版式規則。",
+  "A reusable layout system for a 120-page annual report."
+ ],
+ "编排设计": [
+  "編排設計",
+  "Editorial design"
+ ],
+ "信息图表": [
+  "資訊圖表",
+  "Infographics"
+ ],
+ "客户每年重做一次报告书，每页都像独立设计。项目改为建立网格、字号阶梯与图表模板，让内容团队自己就能延展。": [
+  "客戶每年重做一次報告書，每頁都像獨立設計。專案改為建立網格、字號階梯與圖表模板，讓內容團隊自己就能延展。",
+  "The client redesigned every page each year. A shared grid, type scale and chart templates helped the content team produce future editions."
+ ],
+ "建立 12 栏网格与 6 级字号阶梯": [
+  "建立 12 欄網格與 6 級字號階梯",
+  "Defined a 12-column grid and six type levels."
+ ],
+ "设计 14 种图表模板与图例规范": [
+  "設計 14 種圖表模板與圖例規範",
+  "Created 14 chart templates with consistent legends."
+ ],
+ "次年由客户团队独立完成 96 页编排": [
+  "次年由客戶團隊獨立完成 96 頁編排",
+  "The client laid out 96 pages independently the following year."
+ ],
+ "拾光 摄影展 视觉": [
+  "拾光 攝影展 視覺",
+  "Light Studies exhibition"
+ ],
+ "为一场 21 天的摄影展设计主视觉、导视与周边。": [
+  "為一場 21 天的攝影展設計主視覺、導視與周邊。",
+  "Identity, signage and merchandise for a 21-day photography show."
+ ],
+ "展览视觉": [
+  "展覽視覺",
+  "Exhibition design"
+ ],
+ "空间导视": [
+  "空間導視",
+  "Wayfinding"
+ ],
+ "印刷": [
+  "印刷",
+  "Print"
+ ],
+ "展览主题关于城市里被忽略的光。主视觉用长时间曝光的轨迹线，延展成导视箭头与门票编号系统，让空间与平面共用同一套线。": [
+  "展覽主題關於城市裡被忽略的光。主視覺用長時間曝光的軌跡線，延展成導視箭頭與門票編號系統，讓空間與平面共用同一套線。",
+  "The show explored overlooked light in the city. Long-exposure trails became arrows for wayfinding and numbers on tickets."
+ ],
+ "主视觉 + 12 件展签与导视落地": [
+  "主視覺 + 12 件展籤與導視落地",
+  "Designed the key visual, 12 labels and signage."
+ ],
+ "周边 5 件（门票、帆布袋、明信片等）": [
+  "周邊 5 件（門票、帆布袋、明信片等）",
+  "Created five items including tickets, tote bags and postcards."
+ ],
+ "展期 21 天，入场 4,200 人次": [
+  "展期 21 天，入場 4,200 人次",
+  "The show attracted 4,200 visitors in 21 days."
+ ],
+ "期待合作": [
+  "期待合作",
+  "Let’s work"
+ ],
+ "台北，台湾 · 可远程": [
+  "臺北，臺灣 · 可遠端",
+  "Taipei, Taiwan · Remote"
+ ],
+ "开放全职与长期合作": [
+  "開放全職與長期合作",
+  "Open to full-time roles and ongoing collaborations"
+ ],
+ "通常 1–2 天内回信": [
+  "通常 1–2 天內回信",
+  "I usually reply within 1–2 days."
+ ],
+ "确定识别特征": [
+  "確定識別特徵",
+  "Define the signature"
+ ],
+ "从品牌关键词中选出一个能被记住的形状，先用黑白稿检验轮廓。": [
+  "從品牌關鍵詞中選出一個能被記住的形狀，先用黑白稿檢驗輪廓。",
+  "Choose a recognizable shape from the brand keywords and test its silhouette in black and white."
+ ],
+ "制定使用规范": [
+  "制定使用規範",
+  "Set usage rules"
+ ],
+ "按尺寸准备完整标志和简化图标，标明留白、最小尺寸与反白用法。": [
+  "按尺寸準備完整標誌和簡化圖示，標明留白、最小尺寸與反白用法。",
+  "Prepare a full mark and a compact icon. Specify clear space, minimum size and reversed use."
+ ],
+ "把同一枚标志放到浏览器标签、网站页头和海报上，检查缩小后哪些细节需要舍弃。": [
+  "把同一枚標誌放到瀏覽器標籤、網站頁頭和海報上，檢查縮小後哪些細節需要捨棄。",
+  "Compare the logo in a browser tab, a site header and a poster. What details disappear at small sizes?"
+ ],
+ "梳理用户路径": [
+  "梳理使用者路徑",
+  "Map the user journey"
+ ],
+ "从用户想完成的任务出发，标出每一步需要的信息和可能中断的位置。": [
+  "從使用者想完成的任務出發，標出每一步需要的資訊和可能中斷的位置。",
+  "Start with the user’s goal. Identify what each step requires and where people might stop."
+ ],
+ "补齐交互状态": [
+  "補齊互動狀態",
+  "Design every state"
+ ],
+ "为加载、空内容、错误和成功分别设计反馈，再用可点击原型验证流程。": [
+  "為載入、空內容、錯誤和成功分別設計反饋，再用可點選原型驗證流程。",
+  "Plan loading, empty, error and success states, then test the flow with a clickable prototype."
+ ],
+ "注册表单只收集必要字段。提交失败时保留已填内容，并将焦点移到第一个错误字段。": [
+  "登錄檔單隻收集必要欄位。提交失敗時保留已填內容，並將焦點移到第一個錯誤欄位。",
+  "Ask only for essential sign-up data. Keep entries after an error and focus the first invalid field."
+ ],
+ "建立阅读顺序": [
+  "建立閱讀順序",
+  "Set a reading order"
+ ],
+ "用字号、行距和留白区分标题、摘要、正文与注释。": [
+  "用字號、行距和留白區分標題、摘要、正文與註釋。",
+  "Use type size, leading and spacing to distinguish headings, summaries, body text and notes."
+ ],
+ "适配不同版面": [
+  "適配不同版面",
+  "Adapt the layout"
+ ],
+ "先对齐网格，再根据中英文长度调整列宽与断行。": [
+  "先對齊網格，再根據中英文長度調整列寬與斷行。",
+  "Align the grid first, then adjust line breaks and column widths for Chinese and English."
+ ],
+ "把三列项目画册改成手机单列时，将项目名和简介紧跟在各自的封面下方。": [
+  "把三列專案畫冊改成手機單列時，將專案名和簡介緊跟在各自的封面下方。",
+  "When a three-column gallery becomes a mobile list, keep each title and description with its image."
+ ],
+ "整理样式与组件": [
+  "整理樣式與元件",
+  "Organize styles and components"
+ ],
+ "把颜色、字号、间距整理成共享样式，提取反复出现的按钮与卡片。": [
+  "把顏色、字號、間距整理成共享樣式，提取反覆出現的按鈕與卡片。",
+  "Share colors, type and spacing. Turn common buttons and cards into components."
+ ],
+ "设计组件变体": [
+  "設計元件變體",
+  "Design variants"
+ ],
+ "定义不同尺寸和交互状态，为开发标注布局约束与可变内容。": [
+  "定義不同尺寸和互動狀態，為開發標註佈局約束與可變內容。",
+  "Define sizes and interaction states. Document constraints and variable content for developers."
+ ],
+ "用同一张技能卡测试中英文长标题、两行说明和窄屏布局，确保文字不会挤压图标。": [
+  "用同一張技能卡測試中英文長標題、兩行說明和窄屏佈局，確保文字不會擠壓圖示。",
+  "Check a skill card with long bilingual titles and two lines of copy on narrow screens."
+ ],
+ "搭建响应式界面": [
+  "搭建響應式介面",
+  "Build responsive layouts"
+ ],
+ "用语义化链接组织导航，用 CSS Grid 让卡片随可用宽度切换列数。": [
+  "用語義化連結組織導航，用 CSS Grid 讓卡片隨可用寬度切換列數。",
+  "Use semantic navigation links and CSS Grid to adapt the column count to available space."
+ ],
+ "管理交互状态": [
+  "管理互動狀態",
+  "Manage interaction state"
+ ],
+ "根据网址选择当前详情，处理浏览器后退和键盘焦点，保留列表筛选。": [
+  "根據網址選擇當前詳情，處理瀏覽器後退和鍵盤焦點，保留列表篩選。",
+  "Route by URL, handle browser history and keyboard focus, and retain the selected filter."
+ ],
+ "当前技能页就是实例。选择 tools，打开任意卡片后返回，列表仍会保留 tools 分类。": [
+  "當前技能頁就是例項。選擇 tools，開啟任意卡片後返回，列表仍會保留 tools 分類。",
+  "Select Tools on the skills page. Open a card and return to see the same filtered list."
+ ],
+ "设计动作节奏": [
+  "設計動作節奏",
+  "Time the motion"
+ ],
+ "先定关键帧的起点和终点，再调整速度曲线，让主要动作先被看到。": [
+  "先定關鍵幀的起點和終點，再調整速度曲線，讓主要動作先被看到。",
+  "Set the first and last frames, then shape the easing curve to emphasize the main action."
+ ],
+ "准备动效交付": [
+  "準備動效交付",
+  "Prepare for handoff"
+ ],
+ "记录时长、延迟和缓动参数，并准备减少动态效果时的静态版本。": [
+  "記錄時長、延遲和緩動引數，並準備減少動態效果時的靜態版本。",
+  "Document duration, delay and easing. Provide a static option for reduced motion."
+ ],
+ "设计卡片展开动画时，先让卡片就位，再淡入正文，避免阅读时文字仍在移动。": [
+  "設計卡片展開動畫時，先讓卡片就位，再淡入正文，避免閱讀時文字仍在移動。",
+  "When expanding a card, let it settle before fading in the text so readers can keep their place."
+ ],
+ "明确各方需求": [
+  "明確各方需求",
+  "Align requirements"
+ ],
+ "把产品目标、技术限制和运营需求写成可讨论的具体场景。": [
+  "把產品目標、技術限制和運營需求寫成可討論的具體場景。",
+  "Turn product goals, technical constraints and operational needs into scenarios the team can discuss."
+ ],
+ "对齐验收条件": [
+  "對齊驗收條件",
+  "Agree on acceptance criteria"
+ ],
+ "将分歧变成备选方案，明确负责人、取舍依据和验证方式。": [
+  "將分歧變成備選方案，明確負責人、取捨依據和驗證方式。",
+  "Compare alternatives, assign owners and agree on how to test the outcome."
+ ],
+ "当设计希望自动轮播、开发担心性能时，可以先测试手动切换和按需加载的原型。": [
+  "當設計希望自動輪播、開發擔心效能時，可以先測試手動切換和按需載入的原型。",
+  "If autoplay raises performance concerns, prototype manual navigation and lazy loading first."
+ ],
+ "提出可检验的假设": [
+  "提出可檢驗的假設",
+  "Form a testable hypothesis"
+ ],
+ "把模糊问题拆成可观察的行为，确定要比较的指标。": [
+  "把模糊問題拆成可觀察的行為，確定要比較的指標。",
+  "Define an observable behavior and decide which metrics to compare."
+ ],
+ "验证并复盘": [
+  "驗證並覆盤",
+  "Test and review"
+ ],
+ "用访谈定位原因，挑选一个变量做对照，记录结果与限制。": [
+  "用訪談定位原因，挑選一個變數做對照，記錄結果與限制。",
+  "Interview users, change one variable at a time and record both findings and limitations."
+ ],
+ "如果访客很少打开项目详情，可以对比有无入口箭头时的首次点击位置。": [
+  "如果訪客很少開啟專案詳情，可以對比有無入口箭頭時的首次點選位置。",
+  "If visitors rarely open projects, compare first clicks with and without an arrow on each card."
+ ],
+ "设定学习目标": [
+  "設定學習目標",
+  "Choose a learning goal"
+ ],
+ "每次只选择一个技术问题，用小项目验证理解。": [
+  "每次只選擇一個技術問題，用小專案驗證理解。",
+  "Pick one technical question and build a small project to explore it."
+ ],
+ "沉淀可复用经验": [
+  "沉澱可複用經驗",
+  "Document reusable lessons"
+ ],
+ "记录踩坑过程、实现取舍和边界情况，整理成可复用示例。": [
+  "記錄踩坑過程、實現取捨和邊界情況，整理成可複用示例。",
+  "Write down trade-offs, edge cases and fixes, then create a reusable example."
+ ],
+ "以拖拽组件为练习，先实现鼠标操作，再补触屏、键盘和取消拖动时的处理。": [
+  "以拖拽元件為練習，先實現滑鼠操作，再補觸屏、鍵盤和取消拖動時的處理。",
+  "Start a drag component with mouse input, then cover touch, keyboard and canceled drags."
+ ],
+ "嘘，我刚刚又长高了一个像素。": [
+  "噓，我剛剛又長高了一個畫素。",
+  "Psst! I grew one pixel taller."
+ ],
+ "借你一片小叶子，挡挡坏心情。": [
+  "借你一片小葉子，擋擋壞心情。",
+  "Borrow a leaf to shelter from the blues."
+ ],
+ "今天的阳光，我替你存了一点。": [
+  "今天的陽光，我替你存了一點。",
+  "I saved some sunshine for you."
+ ],
+ "再摸摸头，我就要开花啦！": [
+  "再摸摸頭，我就要開花啦！",
+  "One more pat and I might bloom!"
+ ],
+ "你负责发光，我负责鼓掌！": [
+  "你負責發光，我負責鼓掌！",
+  "You shine. I’ll cheer!"
+ ],
+ "偷偷告诉你，我会数到 1024。": [
+  "偷偷告訴你，我會數到 1024。",
+  "My secret? I can count to 1,024."
+ ],
+ "歇一小会儿，灵感在穿鞋呢。": [
+  "歇一小會兒，靈感在穿鞋呢。",
+  "Take a break. Inspiration is tying its shoes."
+ ],
+ "叮！掉落一颗好运糖。": [
+  "叮！掉落一顆好運糖。",
+  "Ding! A lucky candy just dropped."
+ ],
+ "别挠啦，叶子都笑歪了！": [
+  "別撓啦，葉子都笑歪了！",
+  "That tickles! My leaves went crooked!"
+ ],
+ "你来啦！我给你留了个小座位。": [
+  "你來啦！我給你留了個小座位。",
+  "You’re here! I saved you a seat."
+ ],
+ "封面": [
+  "封面",
+  "Cover"
+ ],
+ "切换主题": [
+  "切換主題",
+  "Switch theme"
+ ],
+ "点击进入": [
+  "點選進入",
+  "Enter"
+ ],
+ "个人信息": [
+  "個人資訊",
+  "Profile"
+ ],
+ "章节导航": [
+  "章節導航",
+  "Navigation"
+ ],
+ "轻点空白，看涟漪 · 按 T 换主题": [
+  "輕點空白，看漣漪 · 按 T 換主題",
+  "Tap for ripples · T for theme"
+ ],
+ "页面切换": [
+  "頁面切換",
+  "Page navigation"
+ ],
+ "回到顶部": [
+  "回到頂部",
+  "Back to top"
+ ],
+ "关闭": [
+  "關閉",
+  "Close"
+ ],
+ "已复制": [
+  "已複製",
+  "Copied"
+ ],
+ "经历与成长": [
+  "經歷與成長",
+  "Experience"
+ ],
+ "选择留下来的地方，都因为那里的人愿意把细节做到底。": [
+  "選擇留下來的地方，都因為那裡的人願意把細節做到底。",
+  "I stay with teams that care about the details."
+ ],
+ "专业技能": [
+  "專業技能",
+  "Skills"
+ ],
+ "选择分类，点击卡片查看具体方法与应用示例。": [
+  "選擇分類，點選卡片檢視具體方法與應用示例。",
+  "Filter by category and open a card to explore methods and examples."
+ ],
+ "技能分类": [
+  "技能分類",
+  "Skill categories"
+ ],
+ "四件作品，覆盖品牌、产品、编排与空间。": [
+  "四件作品，覆蓋品牌、產品、編排與空間。",
+  "Four projects across branding, product design, editorial and exhibitions."
+ ],
+ "复制": [
+  "複製",
+  "Copy"
+ ],
+ "返回封面 ↺": [
+  "返回封面 ↺",
+  "Back to cover ↺"
+ ],
+ "返回封面": [
+  "返回封面",
+  "Back to cover"
+ ],
+ "和小芽打招呼": [
+  "和小芽打招呼",
+  "Say hi to Sprout"
+ ],
+ "← 返回技能列表": [
+  "← 返回技能列表",
+  "← Back to skills"
+ ],
+ "应用示例": [
+  "應用示例",
+  "Example"
+ ],
+ "技能列表": [
+  "技能列表",
+  "All skills"
+ ],
+ "来看看我的作品吧！": [
+  "來看看我的作品吧！",
+  "Come see my work!"
+ ],
+ "点开卡片，看看细节！": [
+  "點開卡片，看看細節！",
+  "Open a card to explore!"
+ ],
+ "你好，我是小芽！": [
+  "你好，我是小芽！",
+  "Hi, I’m Sprout!"
+ ],
+ "一起看看这段旅程吧！": [
+  "一起看看這段旅程吧！",
+  "Let’s explore my journey!"
+ ],
+ "嗨，期待你的来信！": [
+  "嗨，期待你的來信！",
+  "I’d love to hear from you!"
+ ],
+ "你好呀！": [
+  "你好呀！",
+  "Hi there!"
+ ],
+ "你好，我是": [
+  "你好，我是",
+  "Hi, I’m"
+ ],
+ "。": [
+  "。",
+  "."
+ ],
+ "陈亦安 · 产品与视觉设计师": [
+  "陳亦安 · 產品與視覺設計師",
+  "Yi-An Chen · Product & Visual Designer"
+ ]
+};
+const languages=['zh-CN','zh-TW','en'];
+let lang='zh-CN';
+try{lang=localStorage.getItem('resume-lang')||lang}catch{}
+if(!languages.includes(lang)) lang='zh-CN';
+const english=lang==='en';
+document.documentElement.lang=lang;
+const tr=value=>lang==='zh-CN'?value:(translations[value]?.[english?1:0]??value);
+function translateValues(obj){
+ for(const key in obj){
+   if(typeof obj[key]==='string')obj[key]=tr(obj[key]);
+   else if(obj[key]&&typeof obj[key]==='object')translateValues(obj[key]);
+ }
+}
+translateValues(RESUME);
+if(english)RESUME.contact.big2='together.';
+document.title=tr(document.title);
+function localizePage(){
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const n=walker.currentNode;
+  if(n.parentElement.closest('script,style'))continue;
+  const t=n.data.trim();
+  if(translations[t])n.data=n.data.replace(t,tr(t));
+ }
+ document.querySelectorAll('[aria-label]').forEach(el=>el.setAttribute('aria-label',tr(el.getAttribute('aria-label'))));
+ document.querySelector('.site-foot span').textContent='© 2026 '+RESUME.site.name+' · DESIGNED & CODED BY HAND';
+ for(const target of ['coverThemes','panelThemes']){
+   const select=document.createElement('select');
+   select.className='language';
+   select.setAttribute('aria-label',english?'Language':lang==='zh-TW'?'語言':'语言');
+   languages.forEach((v,i)=>select.add(new Option(['简体中文','繁體中文','English'][i],v,false,v===lang)));
+   select.onchange=()=>{
+     try{localStorage.setItem('resume-lang',select.value)}catch{}
+     location.reload();
+   };
+   document.getElementById(target).before(select);
+ }
+}
+
 const THEMES = [
   { key: "gaze", label: "GAZE" },
   { key: "paper", label: "PAPER" },
@@ -797,7 +1560,7 @@ document.addEventListener("keydown", e => {
 /* =========================================================
    渲染主体
    ========================================================= */
-document.getElementById("coverName").textContent = RESUME.site.name + "。";
+document.getElementById("coverName").textContent = RESUME.site.name + tr("。");
 document.getElementById("coverSub").textContent = RESUME.site.coverSub;
 document.getElementById("panelLatin").textContent = RESUME.site.latin;
 document.getElementById("panelName").textContent = RESUME.site.name;
@@ -843,7 +1606,7 @@ const skillMarkup = RESUME.skills.map(s => `
 main.innerHTML = `
   <section class="section" id="about">
     <div class="sec-head reveal"><span class="sec-num">01</span><span class="sec-label">Profile</span><span class="sec-line"></span><span class="sec-cn">关于我</span></div>
-    <h2 class="sec-title reveal">${RESUME.about.title}<span class="grad">。</span></h2>
+    <h2 class="sec-title reveal">${RESUME.about.title}<span class="grad">${tr("。")}</span></h2>
     <div class="about-grid">
       <div class="about-copy reveal">
         <p>${RESUME.about.p1}</p>
@@ -858,7 +1621,7 @@ main.innerHTML = `
 
   <section class="section" id="experience">
     <div class="sec-head reveal"><span class="sec-num">02</span><span class="sec-label">Experience</span><span class="sec-line"></span><span class="sec-cn">经历</span></div>
-    <h2 class="sec-title reveal">经历与成长<span class="grad">。</span></h2>
+    <h2 class="sec-title reveal">经历与成长<span class="grad">${tr("。")}</span></h2>
     <p class="lead reveal">选择留下来的地方，都因为那里的人愿意把细节做到底。</p>
     <div class="jobs">
       ${RESUME.experience.map(j => `
@@ -875,7 +1638,7 @@ main.innerHTML = `
 
   <section class="section" id="skills">
     <div class="sec-head reveal"><span class="sec-num">03</span><span class="sec-label">Capabilities</span><span class="sec-line"></span><span class="sec-cn">技能</span></div>
-    <h2 class="sec-title reveal">专业技能<span class="grad">。</span></h2>
+    <h2 class="sec-title reveal">专业技能<span class="grad">${tr("。")}</span></h2>
     <p class="lead reveal">选择分类，点击卡片查看具体方法与应用示例。</p>
     <div class="filters reveal" id="filters" role="group" aria-label="技能分类">
       ${RESUME.filters.map((f, i) => `<button class="chip ${i === 0 ? "on" : ""}" type="button" data-filter="${f.key}" aria-pressed="${i === 0}">${f.label}</button>`).join("")}
@@ -885,7 +1648,7 @@ main.innerHTML = `
 
   <section class="section" id="projects">
     <div class="sec-head reveal"><span class="sec-num">04</span><span class="sec-label">Selected Work</span><span class="sec-line"></span><span class="sec-cn">精选项目</span></div>
-    <h2 class="sec-title reveal">精选项目<span class="grad">。</span></h2>
+    <h2 class="sec-title reveal">精选项目<span class="grad">${tr("。")}</span></h2>
     <p class="lead reveal">四件作品，覆盖品牌、产品、编排与空间。</p>
     <div class="projects">
       ${RESUME.projects.map((p, i) => `
@@ -1159,9 +1922,9 @@ document.getElementById("main").addEventListener("click", async e => {
     try { document.execCommand("copy"); } catch (e2) {}
     ta.remove();
   }
-  btn.textContent = "已复制";
-  showToast("已复制 " + text);
-  setTimeout(() => { btn.textContent = "复制"; }, 1800);
+  btn.textContent = tr("已复制");
+  showToast(tr("已复制")+" " + text);
+  setTimeout(() => { btn.textContent = tr("复制"); }, 1800);
 });
 
 /* =========================================================
@@ -1294,6 +2057,7 @@ document.addEventListener("click", e => {
    启动
    ========================================================= */
 initTheme();
+localizePage();
 const baseTitle=document.title;
 const pager=document.querySelector('.page-controls');
 history.scrollRestoration='manual';
@@ -1309,6 +2073,7 @@ const methods={
  target:['提出可检验的假设','把模糊问题拆成可观察的行为，确定要比较的指标。','验证并复盘','用访谈定位原因，挑选一个变量做对照，记录结果与限制。','如果访客很少打开项目详情，可以对比有无入口箭头时的首次点击位置。'],
  wave:['设定学习目标','每次只选择一个技术问题，用小项目验证理解。','沉淀可复用经验','记录踩坑过程、实现取舍和边界情况，整理成可复用示例。','以拖拽组件为练习，先实现鼠标操作，再补触屏、键盘和取消拖动时的处理。']
 };
+translateValues(methods);
 const detail=document.createElement("article");
 detail.id="skillDetail";
 main.append(detail);
@@ -1318,11 +2083,11 @@ function renderSkill(skill){
   const index=RESUME.skills.indexOf(skill);
   const [a,b,c,d,example]=methods[skill.mark];
   const row=(num,title,copy)=>`<div class="method"><small>${num}</small><div><h3>${title}</h3><p>${copy}</p></div></div>`;
-  detail.innerHTML=`<a class="skill-return" href="#/skills">← 返回技能列表</a>
+  detail.innerHTML=`<a class="skill-return" href="#/skills">${tr("← 返回技能列表")}</a>
    <div class="sec-head"><span class="mark">${MARKS[skill.mark]}</span><span class="sec-label">${skill.cat}</span><span class="sec-line"></span><span>0${index+1} / 09</span></div>
-   <h2 class="sec-title">${skill.t}<span class="grad">。</span></h2><p class="lead">${skill.d}</p>
-   ${row('01',a,b)}${row('02',c,d)}<div class="example"><h3>应用示例</h3><p>${example}</p></div>`;
-  const adjacent=step=>{const n=RESUME.skills[index+step];return n?`<a href="#/skills/${n.mark}">${step<0?'← ':''}${n.t}${step>0?' →':''}</a>`:'<a href="#/skills">技能列表</a>'};
+   <h2 class="sec-title">${skill.t}<span class="grad">${tr("。")}</span></h2><p class="lead">${skill.d}</p>
+   ${row('01',a,b)}${row('02',c,d)}<div class="example"><h3>${tr("应用示例")}</h3><p>${example}</p></div>`;
+  const adjacent=step=>{const n=RESUME.skills[index+step];return n?`<a href="#/skills/${n.mark}">${step<0?'← ':''}${n.t}${step>0?' →':''}</a>`:'<a href="#/skills">${tr("技能列表")}</a>'};
   pager.innerHTML=adjacent(-1)+adjacent(1);
   document.title=skill.t+' · '+RESUME.site.name;
 }
@@ -1346,7 +2111,7 @@ function route(){
   }
   const page=portfolioNav[i];
   document.title=page.label+' · '+RESUME.site.name;
-  const link=(entry,back)=>entry?'<a href="#/'+entry.id+'">'+(back?'← ':'')+entry.label+(back?'':' →')+'</a>':'<a href="#">返回封面</a>';
+  const link=(entry,back)=>entry?'<a href="#/'+entry.id+'">'+(back?'← ':'')+entry.label+(back?'':' →')+'</a>':'<a href="#">'+tr('返回封面')+'</a>';
   pager.innerHTML=link(portfolioNav[i-1],true)+'<span>'+page.n+' / 05</span>'+link(portfolioNav[i+1],false);
   if(skill)renderSkill(skill);
   if(!entered)enterSite();
@@ -1399,7 +2164,7 @@ else window.addEventListener("load", boot, { once: true });
    buddy.classList.remove('hello');
  }
  function greet(){
-   bubble.textContent=lastSkill?'正在看「'+lastSkill.t+'」':lines[active]||'你好呀！';
+   bubble.textContent=lastSkill?(english?'Exploring '+lastSkill.t:'正在看「'+lastSkill.t+'」'):lines[active]||tr('你好呀！');
    buddy.classList.add('hello');
    timer=setTimeout(()=>buddy.classList.remove('hello'),2000);
  }
@@ -1417,7 +2182,9 @@ else window.addEventListener("load", boot, { once: true });
    movement=figure.animate(frames.map(transform=>({transform,easing:'ease-in-out'})),{duration:first?1450:830,delay:first?320:0,fill:'backwards'});
    if(!lastSkill)delay=setTimeout(greet,first?1130:340);
  }
-  const quotes=[
+  translateValues(lines);
+ buddy.setAttribute("aria-label",tr("和小芽打招呼"));
+ const quotes=[
   '嘘，我刚刚又长高了一个像素。','借你一片小叶子，挡挡坏心情。','今天的阳光，我替你存了一点。','再摸摸头，我就要开花啦！','你负责发光，我负责鼓掌！',
   '偷偷告诉你，我会数到 1024。','歇一小会儿，灵感在穿鞋呢。','叮！掉落一颗好运糖。','别挠啦，叶子都笑歪了！','你来啦！我给你留了个小座位。'
  ];
@@ -1448,7 +2215,7 @@ else window.addEventListener("load", boot, { once: true });
      return last=bag.pop();
    };
  }
- const nextTrick=shuffled(tricks),nextQuote=shuffled(quotes);
+ const nextTrick=shuffled(tricks),nextQuote=shuffled(quotes.map(tr));
  const emote=document.createElement('span');
  emote.className='emote';emote.setAttribute('aria-hidden','true');buddy.append(emote);
  const wink=figure.querySelector('.eyes ellipse:last-child');
