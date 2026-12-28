@@ -2087,7 +2087,7 @@ function renderSkill(skill){
    <div class="sec-head"><span class="mark">${MARKS[skill.mark]}</span><span class="sec-label">${skill.cat}</span><span class="sec-line"></span><span>0${index+1} / 09</span></div>
    <h2 class="sec-title">${skill.t}<span class="grad">${tr("。")}</span></h2><p class="lead">${skill.d}</p>
    ${row('01',a,b)}${row('02',c,d)}<div class="example"><h3>${tr("应用示例")}</h3><p>${example}</p></div>`;
-  const adjacent=step=>{const n=RESUME.skills[index+step];return n?`<a href="#/skills/${n.mark}">${step<0?'← ':''}${n.t}${step>0?' →':''}</a>`:'<a href="#/skills">${tr("技能列表")}</a>'};
+  const adjacent=step=>{const n=RESUME.skills[index+step];return n?`<a href="#/skills/${n.mark}">${step<0?'← ':''}${n.t}${step>0?' →':''}</a>`:`<a href="#/skills">${tr("技能列表")}</a>`};
   pager.innerHTML=adjacent(-1)+adjacent(1);
   document.title=skill.t+' · '+RESUME.site.name;
 }
