@@ -1536,11 +1536,15 @@ function localizePage(){
 
 /* =========================================================
    点击音效：用 Web Audio 现场合成，不需要音频文件
-   “biu” 轻快上扬；“duang” 弹簧感；右上角音效胶囊按 音效 BIU → 音效 DUANG → 音效 OFF 循环
+   BIU 上扬激光 / DUANG 弹簧 / POP 泡泡啵 / DING 小铃铛 / CHIRP 小鸟啾啾 / WHOOSH 一阵风 / TOK 小木鱼 / OFF 关闭
+   在语言下拉旁「音效」下拉里直接选择，换音效时会立刻试听
    ========================================================= */
 const sfx = (() => {
-  const MODES = ["biu", "duang", "off"];
-  const LABELS = { biu: "音效 BIU", duang: "音效 DUANG", off: "音效 OFF" };
+  const MODES = ["biu", "duang", "pop", "ding", "chirp", "whoosh", "tok", "off"];
+  const LABELS = {
+    biu: "音效 BIU", duang: "音效 DUANG", pop: "音效 POP", ding: "音效 DING",
+    chirp: "音效 CHIRP", whoosh: "音效 WHOOSH", tok: "音效 TOK", off: "音效 OFF"
+  };
   let mode = "biu";
   try {
     const saved = localStorage.getItem("resume-sfx");
@@ -1549,7 +1553,7 @@ const sfx = (() => {
   } catch (e) {}
   let ctx = null, master = null, lastPlay = 0;
 
-  // 两个音色都只依赖 (AudioContext, 输出节点, 起始时间, 音高倍率)，也方便用 OfflineAudioContext 测
+  // 所有音色都只依赖 (AudioContext, 输出节点, 起始时间, 音高倍率)，也方便用 OfflineAudioContext 测
   const voices = {
     /* “biu”：轻快的上扬激光声，约 0.22s */
     biu(ac, dest, t, pitch = 1) {
@@ -1611,6 +1615,105 @@ const sfx = (() => {
       depth.gain.exponentialRampToValueAtTime(5, t + 0.5);
       lfo.connect(depth).connect(car.frequency);
       lfo.start(t); lfo.stop(t + 0.57);
+    },
+
+    /* “pop / 啵”：泡泡弹开的短促上扬，约 0.12s */
+    pop(ac, dest, t, pitch = 1) {
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(210 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(880 * pitch, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.4, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      osc.connect(g).connect(dest);
+      osc.start(t); osc.stop(t + 0.13);
+
+      const low = ac.createOscillator(), lg = ac.createGain();
+      low.type = "sine";
+      low.frequency.setValueAtTime(150 * pitch, t);
+      low.frequency.exponentialRampToValueAtTime(320 * pitch, t + 0.05);
+      lg.gain.setValueAtTime(0.0001, t);
+      lg.gain.exponentialRampToValueAtTime(0.16, t + 0.006);
+      lg.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      low.connect(lg).connect(dest);
+      low.start(t); low.stop(t + 0.1);
+    },
+
+    /* “ding / 叮”：带泛音的小铃铛，约 0.55s */
+    ding(ac, dest, t, pitch = 1) {
+      const f = 1318 * pitch;
+      [[1, 0.22, 0.55], [2, 0.1, 0.38], [2.76, 0.065, 0.26], [5.4, 0.03, 0.16]].forEach(([ratio, vol, dur]) => {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f * ratio, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g).connect(dest);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      });
+    },
+
+    /* “chirp / 啾”：两声小鸟叫，约 0.22s */
+    chirp(ac, dest, t, pitch = 1) {
+      const call = (at, f0, f1, f2, dur, vol) => {
+        const osc = ac.createOscillator(), g = ac.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(f0 * pitch, at);
+        osc.frequency.exponentialRampToValueAtTime(f1 * pitch, at + dur * 0.45);
+        osc.frequency.exponentialRampToValueAtTime(f2 * pitch, at + dur);
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.exponentialRampToValueAtTime(vol, at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        osc.connect(g).connect(dest);
+        osc.start(at); osc.stop(at + dur + 0.02);
+      };
+      call(t, 2300, 3700, 2900, 0.085, 0.22);
+      call(t + 0.105, 2700, 4300, 3300, 0.1, 0.2);
+    },
+
+    /* “whoosh / 咻”：带通噪声扫频的一阵小风，约 0.28s */
+    whoosh(ac, dest, t, pitch = 1) {
+      const dur = 0.28;
+      const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const bp = ac.createBiquadFilter();
+      bp.type = "bandpass"; bp.Q.value = 1.6;
+      bp.frequency.setValueAtTime(650 * pitch, t);
+      bp.frequency.exponentialRampToValueAtTime(2600 * pitch, t + dur * 0.55);
+      bp.frequency.exponentialRampToValueAtTime(900 * pitch, t + dur);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.45, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(bp).connect(g).connect(dest);
+      src.start(t); src.stop(t + dur);
+    },
+
+    /* “tok / 笃”：小木鱼一样的木块敲击，约 0.12s */
+    tok(ac, dest, t, pitch = 1) {
+      const osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(980 * pitch, t);
+      osc.frequency.exponentialRampToValueAtTime(560 * pitch, t + 0.045);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.38, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+      osc.connect(g).connect(dest);
+      osc.start(t); osc.stop(t + 0.12);
+
+      const len = Math.ceil(ac.sampleRate * 0.03);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1800 * pitch; bp.Q.value = 1.2;
+      const ng = ac.createGain(); ng.gain.value = 0.3;
+      src.connect(bp).connect(ng).connect(dest);
+      src.start(t); src.stop(t + 0.035);
     }
   };
 
