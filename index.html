@@ -611,6 +611,7 @@ body:has(.backtop.show) #buddy{right:calc(clamp(16px,3vw,34px) + 50px)}
 #buddy:not(.playing) .emote{display:none}
 
 .language{font:500 12px var(--sans);color:var(--ink);border:1px solid var(--hair);background:#ffffff75;border-radius:24px;padding:6px 10px;cursor:pointer;align-self:flex-start}
+.themes .sound-select{font-size:11px;padding:4px 8px;align-self:center;letter-spacing:.03em}
 .cover>.language{position:absolute;top:clamp(20px,4vh,38px);left:clamp(16px,4vw,54px);z-index:6}
 html:lang(en) .cover h1.jelly{font-size:min(7.6vw,10vh,92px)}
 html:lang(en) .jelly canvas{width:.8em}html:lang(en) .cover-sub{letter-spacing:.09em}
@@ -1486,13 +1487,33 @@ const translations={
   "音效 DUANG",
   "SFX DUANG"
  ],
+ "音效 POP": [
+  "音效 POP",
+  "SFX POP"
+ ],
+ "音效 DING": [
+  "音效 DING",
+  "SFX DING"
+ ],
+ "音效 CHIRP": [
+  "音效 CHIRP",
+  "SFX CHIRP"
+ ],
+ "音效 WHOOSH": [
+  "音效 WHOOSH",
+  "SFX WHOOSH"
+ ],
+ "音效 TOK": [
+  "音效 TOK",
+  "SFX TOK"
+ ],
  "音效 OFF": [
   "音效 OFF",
   "SFX OFF"
  ],
- "切换点击音效": [
-  "切換點擊音效",
-  "Switch click sound"
+ "点击音效": [
+  "點擊音效",
+  "Click sound"
  ]
 };
 const languages=['zh-CN','zh-TW','en'];
@@ -1530,7 +1551,16 @@ function localizePage(){
      try{localStorage.setItem('resume-lang',select.value)}catch{}
      location.reload();
    };
-   document.getElementById(target).before(select);
+   const themes=document.getElementById(target);
+   themes.before(select);
+   // 点击音效下拉：放在主题胶囊同一行
+   const sound=document.createElement('select');
+   sound.className='language sound-select';
+   sound.setAttribute('data-sound-select','');
+   sound.setAttribute('aria-label',tr('点击音效'));
+   sfx.options.forEach(o=>sound.add(new Option(tr(o.label),o.value,false,o.value===sfx.mode)));
+   sound.onchange=()=>sfx.setMode(sound.value);
+   themes.append(sound);
  }
 }
 
@@ -1733,10 +1763,10 @@ const sfx = (() => {
     return ctx;
   }
 
-  function play(name) {
-    if (mode === "off") return;
+  function play(name, force) {
+    if (mode === "off" && !force) return;
     const now = performance.now();
-    if (now - lastPlay < 45) return;           // 连点限流，避免叠音
+    if (!force && now - lastPlay < 45) return;  // 连点限流，避免叠音
     const ac = ensure();
     if (!ac) return;
     lastPlay = now;
@@ -1746,27 +1776,29 @@ const sfx = (() => {
   }
 
   function sync() {
-    document.querySelectorAll("[data-sound-toggle]").forEach(b => {
-      b.textContent = tr(LABELS[mode]);
-      b.setAttribute("aria-pressed", String(mode !== "off"));
-    });
+    document.querySelectorAll("[data-sound-select]").forEach(s => { s.value = mode; });
   }
 
-  function cycle() {
-    mode = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+  function setMode(next) {
+    if (!MODES.includes(next)) return;
+    mode = next;
     try { localStorage.setItem("resume-sfx", mode); } catch (e) {}
     sync();
-    if (mode !== "off") play(mode);            // 切到某个音效时立刻试听
+    if (mode !== "off") play(mode, true);      // 换音效时立刻试听（跳过限流）
   }
 
-  // 页面里任意一次主键点击都响；音效开关自己除外（由 cycle 负责）
+  // 页面里任意一次主键点击都响；音效下拉自己除外（由 onchange 负责）
   document.addEventListener("click", e => {
     if (e.button > 0 || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.target.closest && e.target.closest("[data-sound-toggle]")) return;
+    if (e.target.closest && e.target.closest("[data-sound-select]")) return;
     play();
   }, true);
 
-  return { play, cycle, sync, voices, get mode() { return mode; } };
+  return {
+    play, setMode, sync, voices,
+    options: MODES.map(value => ({ value, label: LABELS[value] })),
+    get mode() { return mode; }
+  };
 })();
 
 const THEMES = [
@@ -1799,17 +1831,11 @@ function initTheme() {
   const saved = (() => { try { return localStorage.getItem("resume-theme"); } catch (e) { return null; } })();
   setTheme(saved || "gaze", false);
 }
-const soundChipMarkup = `<button class="theme-chip sound-chip" type="button" data-sound-toggle aria-pressed="false" aria-label="${tr("切换点击音效")}"></button>`;
-document.getElementById("coverThemes").innerHTML = themeChipsMarkup() + soundChipMarkup;
-document.getElementById("panelThemes").innerHTML = themeChipsMarkup() + soundChipMarkup;
-sfx.sync();
+document.getElementById("coverThemes").innerHTML = themeChipsMarkup();
+document.getElementById("panelThemes").innerHTML = themeChipsMarkup();
 document.addEventListener("click", e => {
   const chip = e.target.closest("[data-theme-value]");
   if (chip) { setTheme(chip.dataset.themeValue); e.stopPropagation(); }
-});
-document.addEventListener("click", e => {
-  const chip = e.target.closest("[data-sound-toggle]");
-  if (chip) { sfx.cycle(); e.stopPropagation(); }
 });
 document.addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
