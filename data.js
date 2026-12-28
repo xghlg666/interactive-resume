@@ -29,11 +29,13 @@ window.RESUME = {
      icon 可选：mail / github / download
      primary: true   显示成黄色主按钮（建议只留一个）
      external: true  新标签页打开
-     download: true  点击下载（把 PDF 放同目录，href 写相对路径） */
+     download: true  点击下载（把 PDF 放同目录，href 写相对路径）
+     注意：download 链接的 href 留空或写 "#" 时按钮会自动隐藏，不会出现点了没反应的死按钮；
+           放好 PDF 后把下面的 "#" 改成文件名（如 "./陈亦安-简历.pdf"），按钮就会自动出现 */
   links: [
     { label: "发邮件", href: "mailto:hi@yianchen.design", icon: "mail", primary: true },
     { label: "GitHub", href: "https://github.com/", icon: "github", external: true },
-    { label: "下载 PDF", href: "#", icon: "download", download: true }
+    { label: "下载 PDF", href: "#", icon: "download", download: true }   // ← 放好 PDF 后把 "#" 改成 PDF 文件名
   ],
 
   /* ---------- 左栏章节导航 ----------

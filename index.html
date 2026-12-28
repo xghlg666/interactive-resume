@@ -1576,8 +1576,13 @@ document.getElementById("avatarLetter").textContent = RESUME.site.name.slice(0, 
   document.getElementById("mqTrack").innerHTML = half + half;
 }
 
-/* 左栏按钮 */
-document.getElementById("panelBtns").innerHTML = RESUME.links.map(l => {
+/* 左栏按钮：下载类链接如果还没放真实文件（href 为空或 "#"），先不渲染；
+   之后把 PDF 放进同目录、在 data.js 里把 href 改成文件名，按钮会自动出现 */
+const panelLinks = RESUME.links.filter(l => {
+  const pendingDownload = l.download && String(l.href || "").trim().replace(/^#$/, "") === "";
+  return !pendingDownload;
+});
+document.getElementById("panelBtns").innerHTML = panelLinks.map(l => {
   const ext = l.external ? ' target="_blank" rel="noopener"' : "";
   const dl = l.download ? ' download' : "";
   return `<a class="btn ${l.primary ? "btn-primary" : "btn-ghost"}" href="${l.href}"${ext}${dl}>
