@@ -604,6 +604,10 @@ body:has(.backtop.show) #buddy{right:calc(clamp(16px,3vw,34px) + 50px)}
 #buddy.hello .sparkles{animation:buddyStars 1.1s ease-out both}
 @keyframes buddyStars{0%{opacity:0;transform:scale(.55)}28%,65%{opacity:1}100%{opacity:0;transform:scale(1.18) translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){#buddy,#buddy *{animation:none!important;transition:none!important}}
+#buddy.playing svg,#buddy.playing .hand,#buddy.playing .eyes,#buddy.playing .body,#buddy.playing .leaf{animation:none}
+#buddy.playing .greeting{opacity:1;transform:none;max-width:min(210px,55vw);white-space:normal;width:max-content;line-height:1.6}
+#buddy .emote{position:absolute;top:-14px;left:12%;font-size:23px;pointer-events:none;color:var(--line)}
+#buddy:not(.playing) .emote{display:none}
 </style>
 <link rel="stylesheet" href="./profile.css"></head>
 <body>
@@ -1391,7 +1395,7 @@ else window.addEventListener("load", boot, { once: true });
  const lines={projects:'来看看我的作品吧！',skills:'点开卡片，看看细节！',about:'你好，我是小芽！',experience:'一起看看这段旅程吧！',contact:'嗨，期待你的来信！'};
  let timer,delay,movement,wasInside=false;
  function reset(){
-   clearTimeout(timer);clearTimeout(delay);movement?.cancel();
+   clearTimeout(timer);clearTimeout(delay);movement?.cancel();stopPlay();
    buddy.classList.remove('hello');
  }
  function greet(){
@@ -1413,7 +1417,63 @@ else window.addEventListener("load", boot, { once: true });
    movement=figure.animate(frames.map(transform=>({transform,easing:'ease-in-out'})),{duration:first?1450:830,delay:first?320:0,fill:'backwards'});
    if(!lastSkill)delay=setTimeout(greet,first?1130:340);
  }
- buddy.onclick=()=>{reset();void buddy.offsetWidth;greet()};
+  const quotes=[
+  '嘘，我刚刚又长高了一个像素。','借你一片小叶子，挡挡坏心情。','今天的阳光，我替你存了一点。','再摸摸头，我就要开花啦！','你负责发光，我负责鼓掌！',
+  '偷偷告诉你，我会数到 1024。','歇一小会儿，灵感在穿鞋呢。','叮！掉落一颗好运糖。','别挠啦，叶子都笑歪了！','你来啦！我给你留了个小座位。'
+ ];
+ // Each pose targets specific SVG joints, relative to the idle pose.
+ const tricks=[
+  ['兔子跳','🐰',{svg:['scale(1.12,.78)','translateY(-34px) scale(.94,1.08)','scale(1.13,.84)','translateY(-16px)','scale(1.05,.94)']}],
+  ['歪头眨眼','✨',{'.body':['rotate(-12deg)','rotate(-12deg)','rotate(7deg)'],'.eyes ellipse:last-child':['scaleY(.08)','scaleY(.08)','scaleY(1)']}],
+  ['转圈圈','🌀',{svg:['translateY(-10px) rotateY(110deg)','translateY(-14px) rotateY(245deg)','rotateY(360deg)']}],
+  ['鞠躬','🌷',{'.body':['scaleY(.96)','scaleY(.66) skewX(-7deg)','scaleY(.66) skewX(-7deg)','scaleY(1.04)'],'.eyes':['scaleY(.1)','scaleY(.1)','scaleY(.1)']}],
+  ['摇摆舞','🎵',{'.body':['rotate(-12deg)','rotate(12deg)','rotate(-12deg)','rotate(12deg)'],'.hand':['rotate(-55deg)','rotate(15deg)','rotate(-55deg)','rotate(15deg)']}],
+  ['飞吻','💗',{'.hand':['rotate(-70deg)','rotate(-68deg)','rotate(8deg)'],'.eyes':['scaleY(.1)','scaleY(.1)','scaleY(1)'],svg:['rotate(-6deg)','rotate(-6deg)','translateY(-9px)']}],
+  ['躲猫猫','👀',{svg:['translateY(75%)','translateY(54%) rotate(-9deg)','translateY(60%)','translateY(-12px)']}],
+  ['伸懒腰','☀️',{'.body':['scale(1.06,.9)','scale(.93,1.14)','scale(.93,1.14)','scale(1.02,.98)'],'.hand':['rotate(10deg)','rotate(-42deg)','rotate(-42deg)'],'.eyes':['scaleY(.15)','scaleY(.15)','scaleY(.15)']}],
+  ['叶子螺旋桨','🍃',{'.leaf':['rotateY(360deg)','rotateY(720deg)','rotateY(1080deg)'],svg:['translateY(-15px)','translateY(-27px)','translateY(-22px)','scaleY(.9)']}],
+  ['招财挥手','⭐',{'.hand':['rotate(-52deg)','rotate(6deg)','rotate(-52deg)','rotate(6deg)','rotate(-52deg)'],'.body':['rotate(7deg)','rotate(-5deg)','rotate(7deg)']}]
+ ];
+ function shuffled(list){
+   let bag=[],last;
+   return ()=>{
+     if(!bag.length){
+       bag=list.slice();
+       for(let i=bag.length-1;i>0;i--){
+         const j=Math.floor(Math.random()*(i+1));
+         [bag[i],bag[j]]=[bag[j],bag[i]];
+       }
+       if(bag[bag.length-1]===last)bag.unshift(bag.pop());
+     }
+     return last=bag.pop();
+   };
+ }
+ const nextTrick=shuffled(tricks),nextQuote=shuffled(quotes);
+ const emote=document.createElement('span');
+ emote.className='emote';emote.setAttribute('aria-hidden','true');buddy.append(emote);
+ const wink=figure.querySelector('.eyes ellipse:last-child');
+ wink.style.transformOrigin='60px 50px';
+ let tracks=[];
+ function stopPlay(){
+   tracks.forEach(track=>track.cancel());tracks=[];
+   buddy.classList.remove('playing');
+ }
+ buddy.onclick=()=>{
+   reset();
+   const [name,icon,poses]=nextTrick();
+   buddy.dataset.action=name;
+   bubble.textContent=nextQuote();emote.textContent=icon;
+   buddy.classList.add('playing');
+   if(!calm.matches){
+     for(const [selector,frames] of Object.entries(poses)){
+       const node=buddy.querySelector(selector);
+       const finish=frames.at(-1).includes('rotateY')?frames.at(-1).split(' ').at(-1):'none';
+       tracks.push(node.animate(['none',...frames,finish].map(transform=>({transform,easing:selector==='.leaf'?'linear':'ease-in-out'})),1250));
+     }
+     tracks.push(emote.animate([{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'translateY(-24px) scale(1.2)',offset:.35},{opacity:0,transform:'translate(-12px,-46px)'}],{duration:1450,fill:'forwards'}));
+   }
+   timer=setTimeout(stopPlay,2600);
+ };
  window.addEventListener('hashchange',arrive);
  arrive();
 })();
