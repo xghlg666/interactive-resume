@@ -3,9 +3,13 @@
   "private": true,
   "description": "简历站里的 React UI 特效组件（esbuild 打包成独立 bundle，挂到 index.html 的占位容器上）",
   "scripts": {
-    "build": "esbuild src/stats.jsx --bundle --minify --jsx=automatic --outfile=dist/stats.js"
+    "build": "npm run build:stats && npm run build:skills && npm run build:palette",
+    "build:stats": "esbuild src/stats.jsx --bundle --minify --jsx=automatic --outfile=dist/stats.js",
+    "build:skills": "esbuild src/skills.jsx --bundle --minify --jsx=automatic --outfile=dist/skills.js",
+    "build:palette": "esbuild src/palette.jsx --bundle --minify --jsx=automatic --outfile=dist/palette.js"
   },
   "dependencies": {
+    "cmdk": "^1.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

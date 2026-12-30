@@ -2563,7 +2563,12 @@ else window.addEventListener("load", boot, { once: true });
  arrive();
 })();
 </script>
-<!-- React UI 特效组件：关于我 · 数据卡（数字滚动 + 3D 倾斜 + 聚光跟随），源码在 react-ui/src/stats.jsx -->
+<!-- React UI 组件（源码在 react-ui/src/，esbuild 打包）
+     stats.js   关于我 · 数据卡：数字滚动 + 3D 倾斜 + 聚光跟随
+     skills.js  技能 · 卡片：3D 倾斜 + 聚光跟随（筛选 / 点击进详情仍走原逻辑）
+     palette.js ⌘K 快捷指令面板（cmdk） -->
 <script src="./react-ui/dist/stats.js"></script>
+<script src="./react-ui/dist/skills.js"></script>
+<script src="./react-ui/dist/palette.js"></script>
 </body>
 </html>
