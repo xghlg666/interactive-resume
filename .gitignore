@@ -1,6 +1,12 @@
 # 依赖：npm i 可重建，不进仓库
 node_modules/
 
+# 构建产物：npm run build 生成到 dist/（GitHub Actions 会现构建再部署，不进仓库）
+dist/
+dist-ssr/
+.vite/
+*.local
+
 # 本地工具：第三方简繁转换库（opencc），仅本地用
 _tools/
 

@@ -1,44 +1,14 @@
 /* =========================================================
-   React UI 特效组件 · 关于我 · 数据卡
+   React 组件 · 关于我 · 数据卡（StatsCards）
    ---------------------------------------------------------
-   把 #about .stats 里的 4 张数据卡换成 React 渲染：
-   - 数字滚动：进入视口时数字从 0 滚到目标值（只滚动纯数字且 ≤ 2 位的，如 2 / 4；"二甲" / "2027" 保持静态）
+   - 数字滚动：进入视口时数字从 0 滚到目标值（纯数字且 ≤ 2 位的，如 2 / 4；"二甲" / "2027" 保持静态）
    - 3D 倾斜：鼠标移入时卡片跟着指针轻微 rotateX / rotateY
    - 聚光跟随：卡片上有一团跟着指针走的柔光（CSS 变量 --mx / --my）
    - 尊重 prefers-reduced-motion：减弱动效模式下不滚动、不倾斜
-   数据仍然来自 window.RESUME.stats（改文案只改 素材/文案/data.js）
+   数据来自 素材/文案/data.js（window.RESUME.stats），改文案只改那一个文件
    ========================================================= */
-import React, { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
-
-const STYLE_ID = "rxs-stats-style";
-
-const CSS = `
-.stats.rxs-host{display:block !important}
-.rxs-board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.rxs-card{position:relative;overflow:hidden;padding:20px 18px;border-radius:16px;
-  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
-  border:1px solid var(--glass-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  transform-style:preserve-3d;will-change:transform;
-  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
-.rxs-board.is-armed .rxs-card:hover{transform:perspective(720px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px);
-  transition:transform .09s linear,box-shadow .35s ease;box-shadow:0 16px 32px -18px rgba(20,60,45,.35)}
-.rxs-card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),var(--glow1),transparent 68%);
-  opacity:0;transition:opacity .3s ease}
-.rxs-card:hover::before{opacity:1}
-.rxs-card::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,var(--glow1),transparent 70%)}
-.rxs-num{display:block;font-size:34px;font-weight:200;letter-spacing:-.04em;line-height:1;color:var(--ink);
-  font-variant-numeric:tabular-nums}
-.rxs-card.is-txt .rxs-num{font-size:23px;letter-spacing:-.02em}
-.rxs-num i{font-style:normal;font-size:13px;letter-spacing:0;color:var(--ind);margin-left:4px;vertical-align:super}
-.rxs-label{display:block;margin-top:10px;font-size:10.5px;letter-spacing:.08em;color:var(--muted);line-height:1.45}
-@media (prefers-reduced-motion:reduce){
-  .rxs-card,.rxs-board.is-armed .rxs-card:hover{transition:none !important;transform:none !important}
-  .rxs-card::before{display:none}
-}
-`;
+import { useEffect, useRef, useState } from "react";
+import "./stats.css";
 
 const reduceMotion = () =>
   typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -114,7 +84,7 @@ function Card({ item, armed }) {
   );
 }
 
-function StatsBoard({ items }) {
+export default function StatsCards({ items }) {
   const ref = useRef(null);
   const [armed, setArmed] = useState(false);
 
@@ -147,22 +117,3 @@ function StatsBoard({ items }) {
     </div>
   );
 }
-
-function mount() {
-  const items = window.RESUME && window.RESUME.stats;
-  const host = document.querySelector("#about .stats");
-  if (!items || !items.length || !host || host.dataset.rxsMounted) return;
-
-  if (!document.getElementById(STYLE_ID)) {
-    const style = document.createElement("style");
-    style.id = STYLE_ID;
-    style.textContent = CSS;
-    document.head.appendChild(style);
-  }
-  host.dataset.rxsMounted = "1";
-  host.classList.add("rxs-host");
-  createRoot(host).render(<StatsBoard items={items} />);
-}
-
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
-else mount();

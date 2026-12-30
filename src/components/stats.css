@@ -1,0 +1,25 @@
+/* 关于我 · 数据卡（React 组件 StatsCards） */
+.stats.rxs-host{display:block !important}
+.rxs-board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rxs-card{position:relative;overflow:hidden;padding:20px 18px;border-radius:16px;
+  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
+  border:1px solid var(--glass-border);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  transform-style:preserve-3d;will-change:transform;
+  transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease}
+.rxs-board.is-armed .rxs-card:hover{transform:perspective(720px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px);
+  transition:transform .09s linear,box-shadow .35s ease;box-shadow:0 16px 32px -18px rgba(20,60,45,.35)}
+.rxs-card::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),var(--glow1),transparent 68%);
+  opacity:0;transition:opacity .3s ease}
+.rxs-card:hover::before{opacity:1}
+.rxs-card::after{content:"";position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,var(--glow1),transparent 70%)}
+.rxs-num{display:block;font-size:34px;font-weight:200;letter-spacing:-.04em;line-height:1;color:var(--ink);
+  font-variant-numeric:tabular-nums}
+.rxs-card.is-txt .rxs-num{font-size:23px;letter-spacing:-.02em}
+.rxs-num i{font-style:normal;font-size:13px;letter-spacing:0;color:var(--ind);margin-left:4px;vertical-align:super}
+.rxs-label{display:block;margin-top:10px;font-size:10.5px;letter-spacing:.08em;color:var(--muted);line-height:1.45}
+@media (prefers-reduced-motion:reduce){
+  .rxs-card,.rxs-board.is-armed .rxs-card:hover{transition:none !important;transform:none !important}
+  .rxs-card::before{display:none}
+}

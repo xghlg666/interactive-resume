@@ -1,0 +1,6 @@
+/* 技能 · 卡片（React 组件 SkillCards） */
+.rxk-card{will-change:transform}
+.rxk-card .cat,.rxk-card .mark,.rxk-card h3,.rxk-card p{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){
+  .rxk-card{transform:none !important;transition:none !important}
+}

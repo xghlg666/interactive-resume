@@ -1,0 +1,31 @@
+/* ⌘K 快捷指令面板（React 组件 CommandPalette，基于 cmdk） */
+.rxp-trigger{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 12px;border-radius:999px;
+  border:1px solid var(--panel-hair,rgba(0,0,0,.12));background:rgba(255,255,255,.55);color:var(--panel-ink,var(--ink,#233));
+  font:500 10.5px var(--sans,system-ui);letter-spacing:.08em;cursor:pointer;transition:background .2s}
+.rxp-trigger:hover{background:rgba(255,255,255,.9)}
+.rxp-trigger kbd{font:600 10px var(--sans,system-ui);padding:1px 5px;border-radius:5px;border:1px solid currentColor;opacity:.6}
+.rxp-overlay{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-start;justify-content:center;padding:11vh 16px 16px}
+.rxp-backdrop{position:absolute;inset:0;background:rgba(8,18,14,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:rxp-fade .18s ease}
+.rxp-box{position:relative;width:min(560px,100%);border-radius:18px;overflow:hidden;background:var(--panel-grad,#fff);
+  color:var(--ink,#223);border:1px solid var(--glass-border,rgba(255,255,255,.7));
+  box-shadow:0 30px 80px -20px rgba(10,30,20,.5),0 0 0 1px rgba(0,0,0,.04);font-family:var(--sans,system-ui);
+  animation:rxp-pop .2s cubic-bezier(.2,.8,.2,1)}
+@keyframes rxp-fade{from{opacity:0}to{opacity:1}}
+@keyframes rxp-pop{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+.rxp-box [cmdk-root]{display:flex;flex-direction:column;font-family:inherit}
+.rxp-search{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--hair,rgba(0,0,0,.08))}
+.rxp-search .rxp-mag{width:17px;height:17px;flex:none;color:var(--muted,#667)}
+.rxp-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:400 15px var(--sans,system-ui);color:var(--ink,#223)}
+.rxp-search input::placeholder{color:var(--muted,#889);opacity:.8}
+.rxp-search kbd{font:500 10px var(--sans,system-ui);letter-spacing:.08em;padding:3px 6px;border-radius:6px;border:1px solid var(--hair,rgba(0,0,0,.12));color:var(--muted,#667)}
+.rxp-list{max-height:min(56vh,420px);overflow:auto;padding:6px 8px 8px;overscroll-behavior:contain}
+.rxp-box [cmdk-group-heading]{padding:10px 10px 6px;font:600 10px var(--sans,system-ui);letter-spacing:.16em;color:var(--muted,#667);text-transform:uppercase}
+.rxp-box [cmdk-item]{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;
+  font:500 13.5px var(--sans,system-ui);color:var(--ink,#223);user-select:none}
+.rxp-box [cmdk-item][data-selected=true]{background:var(--glow1,rgba(120,200,160,.22))}
+.rxp-ico{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:8px;background:rgba(255,255,255,.7);
+  border:1px solid var(--glass-border,rgba(255,255,255,.8));font:600 10px var(--sans,system-ui);color:var(--purple,#6f67d8)}
+.rxp-hint{margin-left:auto;font:400 11px var(--sans,system-ui);color:var(--muted,#778);opacity:.85;white-space:nowrap}
+.rxp-box [cmdk-empty]{padding:26px 16px;text-align:center;font:400 13px var(--sans,system-ui);color:var(--muted,#778)}
+.rxp-foot{display:flex;gap:16px;padding:9px 14px;border-top:1px solid var(--hair,rgba(0,0,0,.08));font:400 10.5px var(--sans,system-ui);letter-spacing:.06em;color:var(--muted,#667)}
+@media (prefers-reduced-motion:reduce){.rxp-box,.rxp-backdrop{animation:none}}
