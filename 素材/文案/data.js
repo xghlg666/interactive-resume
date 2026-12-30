@@ -18,7 +18,7 @@ window.RESUME = {
     latin: "ZHANG FENGYI",                       // 名字的拉丁写法（左栏小字）
     role: "销售 · 客服",                          // 职位 / 求职意向
     city: "福建漳州",
-    email: "",                                   // 联系邮箱（简历未提供，留空；有了再填）
+    email: "aabbcc66677@qq.com",                 // 联系邮箱
     coverSub: "销售 · 客服 · 门店零售",            // 封面副标题
     marquee: "OPEN TO WORK · 2026 · ZHANGZHOU · ", // 封面底部跑马灯（建议保持大写+·）
     status: "求职中",                             // 左栏头像旁的状态胶囊
@@ -31,8 +31,10 @@ window.RESUME = {
      external: true  新标签页打开
      download: true  点击下载（把 PDF 放同目录，href 写相对路径）
      注意：download 链接的 href 留空或写 "#" 时按钮会自动隐藏，不会出现点了没反应的死按钮 */
-  /* 手机号和 PDF 不放到公开网页上（隐私）：想加回联系按钮时，参考注释里的写法 */
-  links: [],
+  /* 手机号和 PDF 不放到公开网页上（隐私）；公开的联系方式是邮箱 */
+  links: [
+    { label: "发邮件", href: "mailto:aabbcc66677@qq.com", icon: "mail", primary: true }
+  ],
 
   /* ---------- 左栏章节导航 ----------
      id 必须和页面里的章节 id 对应，不要随便改
@@ -167,10 +169,11 @@ window.RESUME = {
     big1: "期待合作",
     big2: "with you?",
     rows: [
+      { label: "EMAIL", value: "aabbcc66677@qq.com", href: "mailto:aabbcc66677@qq.com", copy: true },
       { label: "LOCATION", value: "福建漳州" },
       { label: "求职意向", value: "销售 / 客服" },
       { label: "STATUS", value: "求职中" }
     ],
-    note: "感谢浏览，期待与你共事。"
+    note: "欢迎来信沟通，期待与你共事。"
   }
 };
