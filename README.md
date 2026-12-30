@@ -35,6 +35,15 @@ resume\
 └─ node_modules\                      依赖（.gitignore 排除）
 ```
 
+## 看成品（重要）
+
+根目录的 `index.html` 只是 Vite 的**源模板**（7 KB 骨架，样式脚本要通过 `src/main.jsx` 编译加载），
+直接用编辑器/预览器打开它会看到无样式的文字，这是正常的——它不是成品。
+
+- 双击根目录 **`打开简历.bat`**（没有 `dist\index.html` 时会先自动 `npm run build`，然后打开成品）
+- 或直接双击 **`dist\index.html`**（单文件成品，离线可开）
+- 或访问线上地址：<https://xghlg666.github.io/interactive-resume/>
+
 ## 常用命令
 
 ```powershell
