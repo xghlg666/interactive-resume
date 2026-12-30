@@ -75,6 +75,15 @@ const LANGS = [
   { value: "en", label: "English" },
 ];
 
+/* 复用页面全局的 tr()：简体原样返回，繁體 / English 查 index.html 里的 translations 词典 */
+function T(s) {
+  try {
+    return typeof tr === "function" ? tr(s) : s;
+  } catch (e) {
+    return s;
+  }
+}
+
 function applyTheme(key) {
   if (typeof window.setTheme === "function") window.setTheme(key);
   else {
@@ -161,63 +170,63 @@ function Palette() {
   };
 
   return (
-    <div className="rxp-overlay" role="dialog" aria-modal="true" aria-label="快捷指令">
+    <div className="rxp-overlay" role="dialog" aria-modal="true" aria-label={T("快捷指令")}>
       <div className="rxp-backdrop" onClick={close} />
       <div className="rxp-box">
-        <Command label="快捷指令" loop>
+        <Command label={T("快捷指令")} loop>
           <div className="rxp-search">
             <svg className="rxp-mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" strokeLinecap="round" />
             </svg>
-            <Command.Input autoFocus placeholder="搜索：跳转章节、切换主题、复制邮箱…" />
+            <Command.Input autoFocus placeholder={T("搜索：跳转章节、切换主题、复制邮箱…")} />
             <kbd>ESC</kbd>
           </div>
           <Command.List className="rxp-list">
-            <Command.Empty>没有找到匹配的指令</Command.Empty>
+            <Command.Empty>{T("没有找到匹配的指令")}</Command.Empty>
 
-            <Command.Group heading="跳转">
-              <Command.Item value="返回封面 cover home" onSelect={() => go("")}>
-                <span className="rxp-ico">↺</span><span>返回封面</span><span className="rxp-hint">回到开场</span>
+            <Command.Group heading={T("跳转")}>
+              <Command.Item value="返回封面 cover back home" onSelect={() => go("")}>
+                <span className="rxp-ico">↺</span><span>{T("返回封面")}</span><span className="rxp-hint">{T("回到开场")}</span>
               </Command.Item>
               {navItems.map((n) => (
                 <Command.Item
                   key={n.id}
-                  value={`${n.label} ${NAV_KEYWORDS[n.id] || ""}`}
+                  value={`${n.label} ${T(n.label)} ${NAV_KEYWORDS[n.id] || ""}`}
                   onSelect={() => go("/" + n.id)}
                 >
                   <span className="rxp-ico">{NAV_ICON[n.id] || n.n}</span>
                   <span>{n.label}</span>
-                  <span className="rxp-hint">{NAV_HINT[n.id] || ""}</span>
+                  <span className="rxp-hint">{T(NAV_HINT[n.id] || "")}</span>
                 </Command.Item>
               ))}
             </Command.Group>
 
-            <Command.Group heading="主题">
+            <Command.Group heading={T("主题")}>
               {THEMES.map((t) => (
                 <Command.Item
                   key={t.key}
-                  value={`主题 theme ${t.label} ${t.hint}`}
+                  value={`主题 theme ${t.label} ${t.hint} ${T(t.hint)}`}
                   onSelect={() => { applyTheme(t.key); close(); }}
                 >
                   <span className="rxp-ico">◐</span>
-                  <span>切换到 {t.label}</span>
-                  <span className="rxp-hint">{t.hint}</span>
+                  <span>{T("切换到")} {t.label}</span>
+                  <span className="rxp-hint">{T(t.hint)}</span>
                 </Command.Item>
               ))}
             </Command.Group>
 
-            <Command.Group heading="操作">
+            <Command.Group heading={T("操作")}>
               <Command.Item
-                value={`复制邮箱 email copy ${EMAIL}`}
+                value={`复制邮箱 copy email ${EMAIL}`}
                 onSelect={() => {
                   close();
                   copyText(EMAIL).then(
-                    () => toast("已复制 " + EMAIL),
-                    () => toast("复制失败，请手动复制")
+                    () => toast(T("已复制") + " " + EMAIL),
+                    () => toast(T("复制失败，请手动复制"))
                   );
                 }}
               >
-                <span className="rxp-ico">✉</span><span>复制邮箱</span><span className="rxp-hint">{EMAIL}</span>
+                <span className="rxp-ico">✉</span><span>{T("复制邮箱")}</span><span className="rxp-hint">{EMAIL}</span>
               </Command.Item>
               {LANGS.map((l) => (
                 <Command.Item
@@ -226,15 +235,15 @@ function Palette() {
                   onSelect={() => { close(); applyLang(l.value); }}
                 >
                   <span className="rxp-ico">文</span>
-                  <span>语言：{l.label}</span>
-                  <span className="rxp-hint">切换界面语言</span>
+                  <span>{T("语言")}：{l.label}</span>
+                  <span className="rxp-hint">{T("切换界面语言")}</span>
                 </Command.Item>
               ))}
             </Command.Group>
           </Command.List>
           <div className="rxp-foot">
-            <span>↑↓ 选择</span><span>↵ 执行</span><span>esc 关闭</span>
-            <span style={{ marginLeft: "auto" }}>Ctrl / ⌘ + K 打开</span>
+            <span>{T("↑↓ 选择")}</span><span>{T("↵ 执行")}</span><span>{T("esc 关闭")}</span>
+            <span style={{ marginLeft: "auto" }}>{T("Ctrl / ⌘ + K 打开")}</span>
           </div>
         </Command>
       </div>
@@ -249,7 +258,7 @@ function TriggerButton() {
       className="rxp-trigger"
       onClick={() => document.dispatchEvent(new CustomEvent(TOGGLE_EVENT))}
     >
-      <kbd>⌘K</kbd><span>快捷指令</span>
+      <kbd>⌘K</kbd><span>{T("快捷指令")}</span>
     </button>
   );
 }
