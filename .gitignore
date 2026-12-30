@@ -1,0 +1,13 @@
+# 依赖：npm i 可重建，不进仓库
+node_modules/
+
+# 本地工具：第三方简繁转换库（opencc），仅本地用
+_tools/
+
+# 过程废料参考图：本地保留，不上传
+素材/_废料/
+
+# 系统杂物
+.DS_Store
+Thumbs.db
+*.local

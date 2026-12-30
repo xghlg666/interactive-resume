@@ -1,0 +1,1 @@
+{"name":"resume-card","private":true,"dependencies":{"@hugeicons/core-free-icons":"^4.5.2","@hugeicons/react":"^1.1.11","esbuild":"^0.28.2","react":"^19.3.1","react-dom":"^19.3.1"},"scripts":{"build":"esbuild entry.jsx --bundle --minify --jsx=automatic --outfile=../profile.js"}}

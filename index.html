@@ -732,7 +732,7 @@ html:lang(en) #buddy .greeting{width:max-content;max-width:min(205px,54vw);white
 <div class="toast" id="toast" role="status" aria-live="polite">已复制</div>
 
 <!-- 简历内容全部在 data.js，只改那个文件 -->
-<script src="./data.js"></script>
+<script src="./素材/文案/data.js"></script>
 <script>
 const RESUME = window.RESUME;
 
@@ -741,7 +741,7 @@ if (!RESUME) {
   document.body.innerHTML =
     '<div style="min-height:100vh;padding:60px;background:#050505;color:#ddd;font:14px/2 system-ui">' +
     '<h2 style="font-weight:400">没有读到 data.js</h2>' +
-    '<p style="color:#999">请确认 data.js 与 index-gaze.html 在同一个文件夹，然后刷新页面。</p></div>';
+    '<p style="color:#999">请确认 素材/文案/data.js 存在（与 index.html 在同一项目内），然后刷新页面。</p></div>';
   throw new Error("data.js not loaded");
 }
 
