@@ -14,9 +14,8 @@ _tools/
 素材/_废料/
 
 # 简历 PDF 原件（含手机号，仅本地保留，不上传）
-张凤仪-简历.pdf
+素材/张凤仪-简历.pdf
 
 # 系统杂物
 .DS_Store
 Thumbs.db
-*.local
