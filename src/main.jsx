@@ -20,7 +20,15 @@ import SkillCards from "./components/SkillCards.jsx";
 import ProfileCardMount from "./components/ProfileCardMount.jsx";
 import CommandPalette from "./components/CommandPalette.jsx";
 
+import RetroGrid from "./components/RetroGrid.jsx";
+
 function mountAll() {
+  const projects = document.querySelector("#projects .projects");
+  if (projects) {
+    const demo = document.createElement("div");
+    projects.before(demo);
+    createRoot(demo).render(<RetroGrid />);
+  }
   const R = window.RESUME || {};
 
   // 1) 关于我 · 数据卡：接管 #about .stats（原静态卡片由 app.js 先渲染出来）
